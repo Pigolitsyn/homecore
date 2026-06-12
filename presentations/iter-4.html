@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>HomeCore — Итерация 4</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+html, body { margin: 0; padding: 0; }
+* { box-sizing: border-box; }
+
+.slide {
+  width: 1280px;
+  height: 720px;
+  background: #1a1d27;
+  color: #e8eaf0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  padding: 60px 80px;
+  page-break-after: always;
+  overflow: hidden;
+  position: relative;
+}
+
+.slide:last-child { page-break-after: avoid; }
+
+h1 { font-size: 52px; color: #4fc3f7; margin: 0 0 16px 0; line-height: 1.1; }
+h2 { font-size: 36px; color: #4fc3f7; margin: 0 0 24px 0; line-height: 1.2; }
+h3 { font-size: 26px; color: #81d4fa; margin: 0 0 12px 0; }
+p  { font-size: 22px; margin: 0 0 12px 0; line-height: 1.5; }
+ul { font-size: 20px; margin: 0 0 12px 0; padding-left: 28px; line-height: 1.6; }
+li { margin-bottom: 6px; }
+
+.subtitle   { font-size: 28px; color: #b0bec5; margin: 8px 0; }
+.discipline { font-size: 20px; color: #546e7a; margin-top: 24px; }
+.label      { font-size: 14px; color: #4fc3f7; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+
+.accent { color: #4fc3f7; }
+.muted  { color: #78909c; font-size: 17px; }
+
+/* two-column layout */
+.cols { display: flex; gap: 48px; }
+.col  { flex: 1; }
+
+/* container diagram */
+.cnt-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  margin-top: 12px;
+}
+.cnt-box {
+  background: #263340;
+  border: 2px solid #4fc3f7;
+  border-radius: 8px;
+  padding: 10px 20px;
+  width: 100%;
+  text-align: center;
+  font-size: 18px;
+}
+.cnt-box .cnt-id   { color: #4fc3f7; font-weight: bold; font-size: 15px; }
+.cnt-box .cnt-name { font-size: 18px; }
+.cnt-box .cnt-tech { color: #78909c; font-size: 14px; }
+
+.arrow-down {
+  width: 0; height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 14px solid #4fc3f7;
+  margin: 0 auto;
+}
+
+/* table */
+table { border-collapse: collapse; width: 100%; font-size: 17px; }
+th { background: #263340; color: #4fc3f7; padding: 8px 12px; text-align: left; border: 1px solid #37474f; }
+td { padding: 7px 12px; border: 1px solid #2c3545; }
+tr:nth-child(even) td { background: #1e2230; }
+
+/* context diagram */
+.ctx-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-top: 16px;
+}
+.ctx-box {
+  background: #263340;
+  border: 2px solid #4fc3f7;
+  border-radius: 8px;
+  padding: 14px 18px;
+  font-size: 17px;
+  text-align: center;
+  min-width: 150px;
+}
+.ctx-center {
+  background: #1a3a4a;
+  border: 3px solid #4fc3f7;
+  border-radius: 10px;
+  padding: 20px 28px;
+  font-size: 20px;
+  font-weight: bold;
+  text-align: center;
+  min-width: 200px;
+}
+.ctx-arrow {
+  font-size: 24px;
+  color: #4fc3f7;
+  padding: 0 12px;
+}
+.ext-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.page-num {
+  position: absolute;
+  bottom: 24px;
+  right: 40px;
+  font-size: 16px;
+  color: #37474f;
+}
+.iter-badge {
+  position: absolute;
+  top: 28px;
+  right: 40px;
+  background: #263340;
+  color: #4fc3f7;
+  border-radius: 6px;
+  padding: 4px 14px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* NFR table smaller */
+.nfr-table { font-size: 15px; }
+.nfr-table th { padding: 6px 10px; }
+.nfr-table td { padding: 5px 10px; }
+</style>
+</head>
+<body>
+
+<!-- Слайд 1: Титул -->
+<section class="slide">
+  <div style="margin-top: 120px;">
+    <div class="label">Учебный проект</div>
+    <h1>HomeCore</h1>
+    <div class="subtitle">Итерация 4 — Концептуальная и логическая архитектура</div>
+    <div class="discipline">Технологии проектирования ИС и ИТ</div>
+    <div style="margin-top:48px; font-size:19px; color:#546e7a;">
+      Системный контекст &nbsp;·&nbsp; Интерфейсы &nbsp;·&nbsp; Контейнеры C4 &nbsp;·&nbsp; Атрибуты качества
+    </div>
+  </div>
+  <div class="page-num">1 / 9</div>
+</section>
+
+<!-- Слайд 2: План итерации -->
+<section class="slide">
+  <div class="iter-badge">Итерация 4</div>
+  <h2>План итерации 4</h2>
+  <div class="cols">
+    <div class="col">
+      <h3>Что планировали сделать</h3>
+      <ul>
+        <li>Построить системный контекст (C4 Level 1)</li>
+        <li>Описать все внешние интерфейсы (протоколы, нагрузка)</li>
+        <li>Разработать контейнерную диаграмму C4 (CNT-1..5)</li>
+        <li>Обосновать архитектурные решения</li>
+        <li>Распределить FR по контейнерам</li>
+        <li>Связать атрибуты качества (NFR) с решениями</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Ключевые вопросы итерации</h3>
+      <ul>
+        <li><span class="accent">Из каких частей состоит система?</span></li>
+        <li>Как они взаимодействуют?</li>
+        <li>Почему именно такое разбиение?</li>
+        <li>Как архитектура обеспечивает NFR?</li>
+        <li>Где живёт каждое требование FR?</li>
+      </ul>
+      <div style="margin-top:20px; padding:14px; background:#263340; border-radius:8px; font-size:18px;">
+        Метод: <span class="accent">C4 Model</span> — Context + Container diagrams
+      </div>
+    </div>
+  </div>
+  <div class="page-num">2 / 9</div>
+</section>
+
+<!-- Слайд 3: Системный контекст -->
+<section class="slide">
+  <div class="iter-badge">Итерация 4</div>
+  <h2>Системный контекст</h2>
+  <div class="ctx-wrap" style="height:480px;">
+    <div class="ext-col">
+      <div class="ctx-box">
+        <div class="cnt-id">ST-1</div>
+        <div>Житель квартиры</div>
+        <div class="muted">через браузер</div>
+      </div>
+      <div class="ctx-box">
+        <div class="cnt-id">ST-2</div>
+        <div>Гик-энтузиаст</div>
+        <div class="muted">HTTP REST API</div>
+      </div>
+    </div>
+    <div class="ctx-arrow">→</div>
+    <div class="ctx-center">
+      <div style="color:#4fc3f7; font-size:14px; margin-bottom:6px;">HOMECORE</div>
+      <div style="font-size:17px;">Локальный хаб умного дома</div>
+      <div class="muted" style="margin-top:6px;">REST API · Движок правил<br>Адаптеры · SQLite</div>
+    </div>
+    <div class="ctx-arrow">→</div>
+    <div class="ext-col">
+      <div class="ctx-box">
+        <div class="cnt-id">ES-1</div>
+        <div>BLE-устройства</div>
+        <div class="muted">Redmond SkyKettle R4S</div>
+      </div>
+      <div class="ctx-box">
+        <div class="cnt-id">ES-2</div>
+        <div>Wi-Fi/MQTT</div>
+        <div class="muted">Лампа, ESP32</div>
+      </div>
+      <div class="ctx-box" style="border-color:#37474f; color:#546e7a;">
+        <div style="font-size:13px;">ES-4 Telegram</div>
+        <div class="muted">опц., вне MVP</div>
+      </div>
+    </div>
+  </div>
+  <div class="muted" style="text-align:center; margin-top:8px;">Всё взаимодействие — только в LAN. Интернет не требуется (BG-4, NFR-2).</div>
+  <div class="page-num">3 / 9</div>
+</section>
+
+<!-- Слайд 4: Таблица интерфейсов -->
+<section class="slide">
+  <div class="iter-badge">Итерация 4</div>
+  <h2>Таблица интерфейсов</h2>
+  <table>
+    <tr>
+      <th>Канал</th>
+      <th>Протокол</th>
+      <th>Тип</th>
+      <th>Размер</th>
+      <th>Частота</th>
+    </tr>
+    <tr>
+      <td>Web-панель → API-ядро</td>
+      <td>REST HTTP/JSON</td>
+      <td>Синхронный</td>
+      <td>&lt; 2 КБ</td>
+      <td>Десятки запросов/мин</td>
+    </tr>
+    <tr>
+      <td>ESP32 / лампа → Брокер</td>
+      <td>MQTT QoS 0–1</td>
+      <td>Асинхронный pub/sub</td>
+      <td>&lt; 1 КБ</td>
+      <td>Раз в 5–30 с/устройство</td>
+    </tr>
+    <tr>
+      <td>API-ядро → Чайник BLE</td>
+      <td>BLE GATT / R4S</td>
+      <td>Синхронный</td>
+      <td>20 байт (MTU)</td>
+      <td>Опрос каждые 5 с + команды</td>
+    </tr>
+    <tr>
+      <td>Движок правил → API-ядро</td>
+      <td>Внутренняя шина событий</td>
+      <td>Асинхронный (in-process)</td>
+      <td>Объект события</td>
+      <td>По триггеру телеметрии</td>
+    </tr>
+    <tr>
+      <td>API-ядро → Хранилище</td>
+      <td>SQLite (локальный файл)</td>
+      <td>Синхронный (ACID)</td>
+      <td>Строки таблиц</td>
+      <td>Каждое событие журнала</td>
+    </tr>
+    <tr>
+      <td>HomeCore → Telegram</td>
+      <td>HTTPS / Bot API</td>
+      <td>Асинхронный</td>
+      <td>&lt; 1 КБ</td>
+      <td style="color:#546e7a;">Вне MVP</td>
+    </tr>
+  </table>
+  <div class="muted" style="margin-top:12px;">При 10–20 устройствах суммарный поток MQTT ≈ 1–4 сообщ./с — незначительно для Pi.</div>
+  <div class="page-num">4 / 9</div>
+</section>
+
+<!-- Слайд 5: Контейнерная диаграмма -->
+<section class="slide">
+  <div class="iter-badge">Итерация 4</div>
+  <h2>Контейнеры HomeCore (C4 Level 2)</h2>
+  <div class="cols" style="margin-top:8px;">
+    <div class="col" style="max-width:420px;">
+      <div class="cnt-wrap">
+        <div class="ctx-box" style="background:#1e3040; border-color:#29b6f6; font-size:16px; padding:8px 14px;">
+          <span style="color:#78909c;">Браузер / ES-3</span>
+        </div>
+        <div class="arrow-down"></div>
+        <div class="cnt-box">
+          <div class="cnt-id">CNT-1</div>
+          <div class="cnt-name">Web-панель</div>
+          <div class="cnt-tech">SPA / статический HTML+JS</div>
+        </div>
+        <div class="arrow-down"></div>
+        <div class="cnt-box" style="background:#1a3a4a; border-color:#00b0ff;">
+          <div class="cnt-id">CNT-2</div>
+          <div class="cnt-name">API-ядро</div>
+          <div class="cnt-tech">FastAPI / Python / asyncio</div>
+          <div class="cnt-tech">Реестр · Маршрутизатор · Шина событий · Журнал</div>
+        </div>
+        <div style="display:flex; gap:10px; width:100%;">
+          <div style="flex:1;" class="arrow-down"></div>
+          <div style="flex:1;" class="arrow-down"></div>
+        </div>
+        <div style="display:flex; gap:10px; width:100%;">
+          <div class="cnt-box" style="flex:1; font-size:15px;">
+            <div class="cnt-id">CNT-3</div>
+            <div>Движок правил</div>
+            <div class="cnt-tech">asyncio consumer</div>
+          </div>
+          <div class="cnt-box" style="flex:1; font-size:15px;">
+            <div class="cnt-id">CNT-4</div>
+            <div>Адаптеры</div>
+            <div class="cnt-tech">BLE · MQTT · Sim</div>
+          </div>
+        </div>
+        <div class="arrow-down"></div>
+        <div class="cnt-box">
+          <div class="cnt-id">CNT-5</div>
+          <div class="cnt-name">Хранилище</div>
+          <div class="cnt-tech">SQLite — Devices, Rules, EventLog, Users</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <h3>Обоснование ключевых решений</h3>
+      <ul style="font-size:18px;">
+        <li><span class="accent">CNT-2 + CNT-4 разделены</span>: NFR-3 — новый адаптер без изменения ядра (SC-4)</li>
+        <li><span class="accent">CNT-3 — отдельный контейнер</span>: автоматизации асинхронны, не блокируют HTTP</li>
+        <li><span class="accent">SQLite (CNT-5)</span>: нет демона СУБД, один файл, Python stdlib — CON-1, NFR-5</li>
+        <li><span class="accent">Шина событий (asyncio)</span>: слабая связанность; журнал (FR-7) пронизывает все уровни</li>
+        <li><span class="accent">Нет Docker</span>: снижает порог входа (BG-3, ≤ 15 мин установки)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="page-num">5 / 9</div>
+</section>
+
+<!-- Слайд 6: Распределение FR по контейнерам -->
+<section class="slide">
+  <div class="iter-badge">Итерация 4</div>
+  <h2>Распределение FR по контейнерам</h2>
+  <table>
+    <tr>
+      <th>ID</th>
+      <th>Требование</th>
+      <th>Контейнер</th>
+      <th>Примечание</th>
+    </tr>
+    <tr><td class="accent">FR-1</td><td>Регистрация устройства</td><td>CNT-2 (Реестр)</td><td>REST POST /devices → ENT-1, ENT-2</td></tr>
+    <tr><td class="accent">FR-2</td><td>Отправка команды</td><td>CNT-2 + CNT-4</td><td>Router → Adapter → физическое устройство</td></tr>
+    <tr><td class="accent">FR-3</td><td>Получение телеметрии</td><td>CNT-4 → CNT-2 → CNT-5</td><td>Адаптер публикует событие; реестр + журнал</td></tr>
+    <tr><td class="accent">FR-4</td><td>Создание правила</td><td>CNT-2 + CNT-5</td><td>REST CRUD ENT-3/4/5</td></tr>
+    <tr><td class="accent">FR-5</td><td>Исполнение правил</td><td>CNT-3 + CNT-2</td><td>Движок подписан на шину событий</td></tr>
+    <tr><td class="accent">FR-6</td><td>Web-панель</td><td>CNT-1 + CNT-2</td><td>SPA на статике; логика в API</td></tr>
+    <tr><td class="accent">FR-7</td><td>Журнал событий</td><td>Шина → CNT-2 → CNT-5</td><td>Сквозная функция: источники — CNT-3/4/2</td></tr>
+    <tr><td class="accent">FR-8</td><td>REST API (OpenAPI)</td><td>CNT-2</td><td>FastAPI генерирует /docs автоматически</td></tr>
+  </table>
+  <div class="muted" style="margin-top:10px;">Инсайт: FR-7 (журнал) пронизывает все контейнеры — именно поэтому шина событий обязательна.</div>
+  <div class="page-num">6 / 9</div>
+</section>
+
+<!-- Слайд 7: Атрибуты качества → решения -->
+<section class="slide">
+  <div class="iter-badge">Итерация 4</div>
+  <h2>Атрибуты качества → архитектурные решения</h2>
+  <table class="nfr-table">
+    <tr>
+      <th>NFR</th>
+      <th>Требование</th>
+      <th>Решение</th>
+      <th>Элемент</th>
+    </tr>
+    <tr>
+      <td class="accent">NFR-1</td>
+      <td>Команда → исполнение ≤ 500 мс</td>
+      <td>asyncio на всех уровнях; BLE connection pool</td>
+      <td>CNT-2, CNT-4</td>
+    </tr>
+    <tr>
+      <td class="accent">NFR-2</td>
+      <td>Работа без интернета; restart ≤ 30 с</td>
+      <td>Полностью локальная архитектура; SQLite восстанавливает состояние</td>
+      <td>CNT-5, нет внешних DNS/CDN</td>
+    </tr>
+    <tr>
+      <td class="accent">NFR-3</td>
+      <td>Новый тип устройства = новый плагин</td>
+      <td>Интерфейс DeviceAdapter; ядро не меняется</td>
+      <td>CNT-4 (plugin), CNT-2 (Router)</td>
+    </tr>
+    <tr>
+      <td class="accent">NFR-4</td>
+      <td>API только из LAN; токен доступа</td>
+      <td>Bearer-токен (middleware); firewall на порту</td>
+      <td>CNT-2 (Auth), ENT-7</td>
+    </tr>
+    <tr>
+      <td class="accent">NFR-5</td>
+      <td>Установка ≤ 15 мин</td>
+      <td>SQLite без настройки СУБД; pip install; нет Docker</td>
+      <td>CNT-5, CON-1/3</td>
+    </tr>
+    <tr>
+      <td style="color:#81d4fa;">BG-4</td>
+      <td>100% автоматизаций без интернета</td>
+      <td>Движок правил in-process; шина событий локальная</td>
+      <td>CNT-3, CNT-2</td>
+    </tr>
+  </table>
+  <div class="page-num">7 / 9</div>
+</section>
+
+<!-- Слайд 8: Что не сделали и чему научились -->
+<section class="slide">
+  <div class="iter-badge">Итерация 4</div>
+  <div class="cols">
+    <div class="col">
+      <h2>Что не сделали</h2>
+      <ul>
+        <li>Компонентные диаграммы CNT-3 и CNT-4 — не хватило времени после проработки CNT-2</li>
+        <li>Формальный интерфейс <code style="color:#4fc3f7;">DeviceAdapter</code> — обозначен концептуально, не задокументирован как контракт</li>
+        <li>Оценка производительности BLE connection pool — теоретическая, не измеренная</li>
+        <li>Диаграмма развёртывания (Raspberry Pi) — отложена на итерацию реализации</li>
+      </ul>
+      <div style="margin-top:16px; padding:12px; background:#2a1a1a; border-left:4px solid #ef5350; font-size:17px;">
+        Причина: глубокое обоснование каждого архитектурного решения потребовало больше времени, чем ожидалось
+      </div>
+    </div>
+    <div class="col">
+      <h2>Чему научились</h2>
+      <h3>Методы</h3>
+      <ul>
+        <li>C4 Model: контекст и контейнеры как уровни абстракции</li>
+        <li>Связывание NFR с конкретными архитектурными тактиками</li>
+        <li>Таблица трассировки FR → контейнер</li>
+      </ul>
+      <h3 style="margin-top:12px;">Инструменты</h3>
+      <ul>
+        <li>FastAPI как архитектурный выбор: OpenAPI «бесплатно»</li>
+        <li>asyncio как основа слабой связанности через шину событий</li>
+        <li>SQLite как «нулевой инфраструктурой» хранилище</li>
+      </ul>
+    </div>
+  </div>
+  <div class="page-num">8 / 9</div>
+</section>
+
+<!-- Слайд 9: Дальнейшие шаги -->
+<section class="slide">
+  <div class="iter-badge">Итерация 4</div>
+  <h2>Дальнейшие шаги</h2>
+  <div class="cols" style="margin-top:16px;">
+    <div class="col">
+      <h3>Итерация 5 — Модель данных и сценарии</h3>
+      <ul>
+        <li>Детализировать ENT-1..ENT-7: атрибуты, типы, ограничения</li>
+        <li>Построить ER-диаграмму с кардинальностями</li>
+        <li>Разработать сценарии SC-1..SC-4 (sequence diagrams)</li>
+        <li>Выявить производные требования (ротация журнала, индексы)</li>
+        <li>Формализовать интерфейс плагина DeviceAdapter</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Ключевые риски</h3>
+      <ul>
+        <li><span class="accent">BLE latency</span> — протокол R4S может превысить 300 мс при первом соединении; нужен connection pool</li>
+        <li><span class="accent">EventLog growth</span> — без ротации журнал превысит 1 ГБ за месяцы</li>
+        <li><span class="accent">Hot-reload плагинов</span> — требует реестра адаптеров с файловым watcher; сложность реализации</li>
+      </ul>
+      <div style="margin-top:16px; padding:12px; background:#1a3a2a; border-left:4px solid #66bb6a; font-size:18px;">
+        Ключевой артефакт итерации: <span class="accent">04-architecture.md</span>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">9 / 9</div>
+</section>
+
+</body>
+</html>

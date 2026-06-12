@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>HomeCore — Итерация 5</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+html, body { margin: 0; padding: 0; }
+* { box-sizing: border-box; }
+
+.slide {
+  width: 1280px;
+  height: 720px;
+  background: #1a1d27;
+  color: #e8eaf0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  padding: 52px 72px;
+  page-break-after: always;
+  overflow: hidden;
+  position: relative;
+}
+.slide:last-child { page-break-after: avoid; }
+
+h1 { font-size: 52px; color: #4fc3f7; margin: 0 0 16px 0; line-height: 1.1; }
+h2 { font-size: 34px; color: #4fc3f7; margin: 0 0 20px 0; line-height: 1.2; }
+h3 { font-size: 24px; color: #81d4fa; margin: 0 0 10px 0; }
+p  { font-size: 20px; margin: 0 0 10px 0; line-height: 1.5; }
+ul { font-size: 19px; margin: 0 0 10px 0; padding-left: 26px; line-height: 1.6; }
+li { margin-bottom: 5px; }
+
+.subtitle   { font-size: 28px; color: #b0bec5; margin: 8px 0; }
+.discipline { font-size: 20px; color: #546e7a; margin-top: 24px; }
+.label      { font-size: 14px; color: #4fc3f7; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.accent { color: #4fc3f7; }
+.muted  { color: #78909c; font-size: 16px; }
+
+.cols { display: flex; gap: 40px; }
+.col  { flex: 1; }
+
+table { border-collapse: collapse; width: 100%; font-size: 16px; }
+th { background: #263340; color: #4fc3f7; padding: 7px 10px; text-align: left; border: 1px solid #37474f; }
+td { padding: 6px 10px; border: 1px solid #2c3545; }
+tr:nth-child(even) td { background: #1e2230; }
+
+.page-num {
+  position: absolute;
+  bottom: 20px;
+  right: 36px;
+  font-size: 15px;
+  color: #37474f;
+}
+.iter-badge {
+  position: absolute;
+  top: 24px;
+  right: 36px;
+  background: #263340;
+  color: #4fc3f7;
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+/* ER diagram */
+.er-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+.ent-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+.ent-box {
+  background: #263340;
+  border: 2px solid #4fc3f7;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 16px;
+  text-align: center;
+  min-width: 120px;
+}
+.ent-box .eid { color: #4fc3f7; font-weight: bold; font-size: 14px; }
+.ent-box .ename { font-size: 15px; }
+.ent-box .eattr { color: #78909c; font-size: 12px; }
+.rel-line {
+  color: #4fc3f7;
+  font-size: 20px;
+  padding: 0 4px;
+}
+
+/* Sequence diagram CSS */
+.seq-wrap {
+  display: flex;
+  gap: 0;
+  font-size: 13px;
+  margin-top: 8px;
+}
+.seq-actor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 110px;
+}
+.seq-actor-box {
+  background: #263340;
+  border: 2px solid #4fc3f7;
+  border-radius: 6px;
+  padding: 6px 8px;
+  text-align: center;
+  font-size: 13px;
+  width: 100%;
+}
+.seq-lifeline {
+  width: 2px;
+  background: #37474f;
+  flex: 1;
+  min-height: 400px;
+  margin: 4px auto;
+}
+.seq-messages {
+  flex: 1;
+  position: relative;
+  padding: 0 10px;
+}
+
+/* Arrow sequence row */
+.seq-step {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+.seq-arrow-right {
+  flex: 1;
+  height: 2px;
+  background: #4fc3f7;
+  position: relative;
+  margin: 0 6px;
+}
+.seq-arrow-right::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  top: -5px;
+  border-left: 8px solid #4fc3f7;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+}
+.seq-label { color: #b0bec5; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px; }
+</style>
+</head>
+<body>
+
+<!-- Слайд 1: Титул -->
+<section class="slide">
+  <div style="margin-top:110px;">
+    <div class="label">Учебный проект</div>
+    <h1>HomeCore</h1>
+    <div class="subtitle">Итерация 5 — Модель данных и ключевые сценарии</div>
+    <div class="discipline">Технологии проектирования ИС и ИТ</div>
+    <div style="margin-top:44px; font-size:19px; color:#546e7a;">
+      ER-модель ENT-1..7 &nbsp;·&nbsp; Сценарии SC-1..SC-4 &nbsp;·&nbsp; Производные требования
+    </div>
+  </div>
+  <div class="page-num">1 / 10</div>
+</section>
+
+<!-- Слайд 2: План итерации -->
+<section class="slide">
+  <div class="iter-badge">Итерация 5</div>
+  <h2>План итерации 5</h2>
+  <div class="cols">
+    <div class="col">
+      <h3>Что планировали сделать</h3>
+      <ul>
+        <li>Детализировать все 7 сущностей (ENT-1..ENT-7)</li>
+        <li>Построить ER-диаграмму с кардинальностями</li>
+        <li>Трассировать сущности к требованиям FR/NFR</li>
+        <li>Разработать 4 ключевых сценария (SC-1..SC-4)</li>
+        <li>Выявить производные требования из модели данных</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Методы итерации</h3>
+      <ul>
+        <li><span class="accent">ER-моделирование</span> — сущности, атрибуты, связи</li>
+        <li><span class="accent">Sequence diagrams</span> — поток управления по сценариям</li>
+        <li><span class="accent">Сценарный анализ</span> — номинальный путь, ошибки, расширяемость</li>
+        <li><span class="accent">Трассировка</span> — от сущностей к FR/NFR</li>
+      </ul>
+      <div style="margin-top:16px; padding:12px; background:#263340; border-radius:8px; font-size:17px;">
+        Вопрос итерации: <span class="accent">как система хранит и двигает данные?</span>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">2 / 10</div>
+</section>
+
+<!-- Слайд 3: ER-диаграмма -->
+<section class="slide">
+  <div class="iter-badge">Итерация 5</div>
+  <h2>ER-диаграмма: 7 сущностей</h2>
+  <div class="cols" style="margin-top:8px; align-items:flex-start;">
+    <div class="col" style="max-width:480px;">
+      <!-- Row 1: Device + Capability -->
+      <div class="ent-row">
+        <div class="ent-box">
+          <div class="eid">ENT-1</div>
+          <div class="ename">Device</div>
+          <div class="eattr">id · name · type · adapter · state</div>
+        </div>
+        <div class="rel-line">——1:N——</div>
+        <div class="ent-box">
+          <div class="eid">ENT-2</div>
+          <div class="ename">Capability</div>
+          <div class="eattr">device_id · name · value_type · range</div>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-start; margin-left:72px; margin-top:2px;">
+        <div style="color:#4fc3f7; font-size:18px;">↓ 1:N</div>
+      </div>
+      <!-- Row 2: EventLog from Device -->
+      <div class="ent-row" style="justify-content:flex-start; margin-left:0px;">
+        <div class="ent-box" style="border-color:#81c784;">
+          <div class="eid" style="color:#81c784;">ENT-6</div>
+          <div class="ename">EventLog</div>
+          <div class="eattr">ts · source · type · payload</div>
+        </div>
+        <div style="color:#546e7a; font-size:13px; margin-left:12px;">иммутабельный аудит-трейл</div>
+      </div>
+      <div style="margin-top:20px;">
+        <!-- Row: Rule + Trigger + Action -->
+        <div class="ent-row">
+          <div class="ent-box" style="border-color:#ffb74d;">
+            <div class="eid" style="color:#ffb74d;">ENT-3</div>
+            <div class="ename">Rule</div>
+            <div class="eattr">id · name · enabled</div>
+          </div>
+          <div class="rel-line">——1:N——</div>
+          <div class="ent-box" style="border-color:#ffb74d;">
+            <div class="eid" style="color:#ffb74d;">ENT-4</div>
+            <div class="ename">Trigger</div>
+            <div class="eattr">rule_id · event_type · condition</div>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-start; margin-left:72px; margin-top:2px;">
+          <div style="color:#ffb74d; font-size:18px;">↓ 1:N</div>
+        </div>
+        <div class="ent-row" style="justify-content:flex-start;">
+          <div class="ent-box" style="border-color:#ffb74d;">
+            <div class="eid" style="color:#ffb74d;">ENT-5</div>
+            <div class="ename">Action</div>
+            <div class="eattr">rule_id · device_id · command · params</div>
+          </div>
+          <div class="rel-line">——N:1——</div>
+          <div style="color:#4fc3f7; font-size:15px;">→ ENT-1 Device</div>
+        </div>
+      </div>
+      <div style="margin-top:16px;" class="ent-row" style="justify-content:flex-start;">
+        <div class="ent-box" style="border-color:#ce93d8;">
+          <div class="eid" style="color:#ce93d8;">ENT-7</div>
+          <div class="ename">User</div>
+          <div class="eattr">id · name · token (Bearer)</div>
+        </div>
+        <div style="margin-left:12px; color:#546e7a; font-size:13px;">изолирована в MVP<br>связь через HTTP-заголовок</div>
+      </div>
+    </div>
+    <div class="col">
+      <h3>Ключевые связи</h3>
+      <table>
+        <tr><th>Связь</th><th>Кардинальность</th></tr>
+        <tr><td>Device → Capability</td><td>1 : N</td></tr>
+        <tr><td>Rule → Trigger</td><td>1 : N</td></tr>
+        <tr><td>Rule → Action</td><td>1 : N</td></tr>
+        <tr><td>Action → Device</td><td>N : 1</td></tr>
+        <tr><td>Device → EventLog</td><td>1 : N</td></tr>
+        <tr><td>User</td><td>изолирована (MVP)</td></tr>
+      </table>
+      <div style="margin-top:16px; padding:10px; background:#263340; border-radius:6px; font-size:16px;">
+        ENT-6 (EventLog) — иммутабельный аудит-трейл: источником может быть <span class="accent">device, rule, user, system</span>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">3 / 10</div>
+</section>
+
+<!-- Слайд 4: Трассировка сущностей к требованиям -->
+<section class="slide">
+  <div class="iter-badge">Итерация 5</div>
+  <h2>Трассировка: сущности → требования</h2>
+  <table>
+    <tr>
+      <th>Сущность</th>
+      <th>Требования</th>
+      <th>Роль</th>
+    </tr>
+    <tr>
+      <td class="accent">ENT-1 Device</td>
+      <td>FR-1, FR-2, FR-3, FR-6, FR-8</td>
+      <td>Регистрация, команды, состояние, отображение, REST</td>
+    </tr>
+    <tr>
+      <td class="accent">ENT-2 Capability</td>
+      <td>FR-2, FR-3, FR-8</td>
+      <td>Допустимые команды и диапазоны; валидация</td>
+    </tr>
+    <tr>
+      <td style="color:#ffb74d;">ENT-3 Rule</td>
+      <td>FR-4, FR-5, FR-6, FR-8</td>
+      <td>Объект создания, исполнения, отображения</td>
+    </tr>
+    <tr>
+      <td style="color:#ffb74d;">ENT-4 Trigger</td>
+      <td>FR-4, FR-5</td>
+      <td>Условие срабатывания; вычисляется движком при каждом событии</td>
+    </tr>
+    <tr>
+      <td style="color:#ffb74d;">ENT-5 Action</td>
+      <td>FR-4, FR-5, FR-8</td>
+      <td>Команда исполнения; адресована устройству</td>
+    </tr>
+    <tr>
+      <td style="color:#81c784;">ENT-6 EventLog</td>
+      <td>FR-6, FR-7, NFR-1, NFR-2</td>
+      <td>Журнал событий; метрики задержки; персистентность при рестарте</td>
+    </tr>
+    <tr>
+      <td style="color:#ce93d8;">ENT-7 User</td>
+      <td>NFR-4, FR-8</td>
+      <td>Bearer-токен = защита API</td>
+    </tr>
+  </table>
+  <div class="muted" style="margin-top:12px;">ENT-6 — единственная сущность, покрывающая одновременно FR и NFR. Её характер порождает 4 производных требования.</div>
+  <div class="page-num">4 / 10</div>
+</section>
+
+<!-- Слайд 5: SC-1 -->
+<section class="slide">
+  <div class="iter-badge">Итерация 5</div>
+  <h2>SC-1 — Включение чайника через web-панель</h2>
+  <div class="cols" style="margin-top:6px;">
+    <div class="col">
+      <div style="background:#1e2a38; border-radius:8px; padding:14px; font-size:15px; font-family: monospace; line-height:1.8;">
+        <div style="color:#78909c;">ST-1 → CNT-1</div>
+        <div style="margin-left:16px; color:#e8eaf0;">Нажимает «Включить чайник»</div>
+        <div style="color:#4fc3f7; margin-left:32px;">→ POST /devices/{id}/commands</div>
+        <div style="color:#78909c; margin-left:32px;">   {command:"set_power", value:"on"}</div>
+        <div style="color:#e8eaf0; margin-left:32px;">CNT-2: проверка токена (ENT-7)</div>
+        <div style="color:#4fc3f7; margin-left:48px;">→ SELECT Device (ENT-1)</div>
+        <div style="color:#4fc3f7; margin-left:48px;">→ dispatch_command → CNT-4</div>
+        <div style="color:#4fc3f7; margin-left:64px;">→ BLE GATT Write (R4S)</div>
+        <div style="color:#81c784; margin-left:64px;">← ACK + new_state</div>
+        <div style="color:#4fc3f7; margin-left:48px;">→ UPDATE Device.state (ENT-1)</div>
+        <div style="color:#4fc3f7; margin-left:48px;">→ INSERT EventLog (ENT-6)</div>
+        <div style="color:#81c784; margin-left:32px;">← HTTP 200 {status:"ok"}</div>
+        <div style="color:#81c784; margin-left:16px;">← Кнопка переключается в ON</div>
+      </div>
+    </div>
+    <div class="col">
+      <h3>Участники</h3>
+      <ul style="font-size:17px;">
+        <li><span class="accent">CNT-1, CNT-2, CNT-4, CNT-5</span></li>
+        <li>ENT-1 (Device), ENT-6 (EventLog), ENT-7 (User)</li>
+      </ul>
+      <h3 style="margin-top:14px;">NFR-1: бюджет задержки</h3>
+      <table style="font-size:15px; margin-top:6px;">
+        <tr><th>Шаг</th><th>Время</th></tr>
+        <tr><td>LAN (HTTP)</td><td>~5 мс</td></tr>
+        <tr><td>Обработка API</td><td>~10 мс</td></tr>
+        <tr><td>BLE GATT Write</td><td>150–300 мс</td></tr>
+        <tr><td>SQLite write</td><td>~5 мс</td></tr>
+        <tr><td><b>Итого</b></td><td><b style="color:#81c784;">~200–350 мс ✓</b></td></tr>
+      </table>
+      <div style="margin-top:12px; font-size:16px; color:#78909c;">Укладывается в NFR-1 (≤ 500 мс)</div>
+    </div>
+  </div>
+  <div class="page-num">5 / 10</div>
+</section>
+
+<!-- Слайд 6: SC-2 -->
+<section class="slide">
+  <div class="iter-badge">Итерация 5</div>
+  <h2>SC-2 — Правило «чайник вскипел → лампа мигает»</h2>
+  <div class="cols" style="margin-top:6px;">
+    <div class="col">
+      <div style="background:#1e2a38; border-radius:8px; padding:14px; font-size:14px; font-family: monospace; line-height:1.9;">
+        <div style="color:#78909c;">ES-1 (Чайник) — temp=100°C</div>
+        <div style="color:#4fc3f7; margin-left:16px;">→ BLE нотификация → CNT-4 BLE-адаптер</div>
+        <div style="color:#4fc3f7; margin-left:32px;">→ telemetry_event {temp:100} → CNT-2</div>
+        <div style="color:#e8eaf0; margin-left:32px;">CNT-2: UPDATE Device.state (ENT-1)</div>
+        <div style="color:#e8eaf0; margin-left:32px;">CNT-2: INSERT EventLog (ENT-6)</div>
+        <div style="color:#4fc3f7; margin-left:32px;">→ publish_event → CNT-3 (Движок правил)</div>
+        <div style="color:#e8eaf0; margin-left:48px;">SELECT Rules WHERE enabled=true (ENT-3)</div>
+        <div style="color:#e8eaf0; margin-left:48px;">SELECT Triggers (ENT-4): temp≥100 → true</div>
+        <div style="color:#e8eaf0; margin-left:48px;">SELECT Actions (ENT-5): set_brightness blink</div>
+        <div style="color:#4fc3f7; margin-left:48px;">→ dispatch_command → CNT-2 → CNT-4 MQTT</div>
+        <div style="color:#4fc3f7; margin-left:64px;">→ MQTT publish → ES-2 (Лампа)</div>
+        <div style="color:#81c784; margin-left:64px;">← ACK</div>
+        <div style="color:#e8eaf0; margin-left:48px;">INSERT EventLog {rule_fired} (ENT-6)</div>
+      </div>
+    </div>
+    <div class="col">
+      <h3>Что демонстрирует</h3>
+      <ul style="font-size:17px;">
+        <li><span class="accent">NFR-2</span>: весь цикл — только в LAN, без интернета</li>
+        <li><span class="accent">BG-4</span>: автоматизация 100% офлайн</li>
+        <li>Асинхронность: CNT-3 не блокирует CNT-2</li>
+        <li>Шина событий как связующий слой</li>
+      </ul>
+      <h3 style="margin-top:16px;">Задействованные сущности</h3>
+      <ul style="font-size:17px;">
+        <li>ENT-1 (Device) — состояние чайника + лампы</li>
+        <li>ENT-3 (Rule) — правило автоматизации</li>
+        <li>ENT-4 (Trigger) — условие: temp ≥ 100</li>
+        <li>ENT-5 (Action) — команда: blink лампе</li>
+        <li>ENT-6 (EventLog) — state_changed + rule_fired</li>
+      </ul>
+    </div>
+  </div>
+  <div class="page-num">6 / 10</div>
+</section>
+
+<!-- Слайд 7: SC-3 -->
+<section class="slide">
+  <div class="iter-badge">Итерация 5</div>
+  <h2>SC-3 — Устройство недоступно: обработка ошибки</h2>
+  <div class="cols" style="margin-top:8px;">
+    <div class="col">
+      <div style="background:#1e2a38; border-radius:8px; padding:14px; font-size:14px; font-family: monospace; line-height:1.9;">
+        <div style="color:#78909c;">ST-1 → CNT-1 → POST /commands</div>
+        <div style="color:#4fc3f7; margin-left:16px;">→ dispatch_command → CNT-4</div>
+        <div style="color:#ef5350; margin-left:32px;">⟳ Retry 1/3: BLE timeout (3 с)</div>
+        <div style="color:#ef5350; margin-left:32px;">⟳ Retry 2/3: BLE timeout (3 с)</div>
+        <div style="color:#ef5350; margin-left:32px;">⟳ Retry 3/3: BLE timeout (3 с)</div>
+        <div style="color:#ef5350; margin-left:16px;">← CommandError {DEVICE_UNREACHABLE}</div>
+        <div style="color:#e8eaf0; margin-left:16px;">UPDATE Device.state {status:"offline"}</div>
+        <div style="color:#e8eaf0; margin-left:16px;">INSERT EventLog {type:"error"} (ENT-6)</div>
+        <div style="color:#ef5350; margin-left:16px;">← HTTP 503 device_unreachable</div>
+        <div style="color:#e8eaf0; margin-left:16px;">UI: плашка «Устройство недоступно»</div>
+        <div style="color:#78909c; margin-left:16px;">UI: polling каждые 10 с</div>
+        <div style="color:#81c784; margin-left:16px;">... устройство появляется ...</div>
+        <div style="color:#81c784; margin-left:16px;">SSE/push: device_online → UI обновляется</div>
+      </div>
+    </div>
+    <div class="col">
+      <h3>Архитектурные решения</h3>
+      <ul style="font-size:17px;">
+        <li>3 попытки × 3 с = до 9 с до ответа API<br><span class="muted">(NFR-1 только для успешных команд)</span></li>
+        <li>Статус <span class="accent">offline</span> — соглашение о схеме ENT-1.state</li>
+        <li>Восстановление через SSE/WebSocket — без действий пользователя</li>
+      </ul>
+      <h3 style="margin-top:16px;">Что фиксируется в ENT-6</h3>
+      <table style="font-size:15px;">
+        <tr><th>type</th><th>source</th><th>payload</th></tr>
+        <tr><td>error</td><td>device:&lt;id&gt;</td><td>DEVICE_UNREACHABLE, attempts:3</td></tr>
+        <tr><td>state_changed</td><td>device:&lt;id&gt;</td><td>{status:"offline"}</td></tr>
+        <tr><td>state_changed</td><td>device:&lt;id&gt;</td><td>{status:"online"}</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="page-num">7 / 10</div>
+</section>
+
+<!-- Слайд 8: SC-4 -->
+<section class="slide">
+  <div class="iter-badge">Итерация 5</div>
+  <h2>SC-4 — Подключение нового типа устройства (плагин)</h2>
+  <div class="cols" style="margin-top:8px;">
+    <div class="col">
+      <div style="background:#1e2a38; border-radius:8px; padding:14px; font-size:14px; font-family: monospace; line-height:1.9;">
+        <div style="color:#78909c;">ST-2 (Гик) — хочет подключить ESP32 HTTP</div>
+        <div style="color:#e8eaf0; margin-left:16px;">Копирует esp32_http_adapter.py → adapters/</div>
+        <div style="color:#4fc3f7; margin-left:16px;">Файловый watcher → CNT-2 обнаруживает модуль</div>
+        <div style="color:#e8eaf0; margin-left:32px;">import + validate_interface()</div>
+        <div style="color:#81c784; margin-left:32px;">← {adapter_id:"esp32_http", caps:[power,sensor]}</div>
+        <div style="color:#e8eaf0; margin-left:32px;">Регистрация в реестре (без перезапуска ядра)</div>
+        <div style="color:#4fc3f7; margin-left:16px;">POST /devices {adapter:"esp32_http", ip:...}</div>
+        <div style="color:#e8eaf0; margin-left:32px;">INSERT Device (ENT-1)</div>
+        <div style="color:#e8eaf0; margin-left:32px;">INSERT Capability (ENT-2)</div>
+        <div style="color:#e8eaf0; margin-left:32px;">INSERT EventLog {device_registered} (ENT-6)</div>
+        <div style="color:#81c784; margin-left:16px;">← HTTP 201 {device_id:"abc123"}</div>
+        <div style="color:#4fc3f7; margin-left:16px;">POST /commands → HTTP GET http://esp32/co2</div>
+        <div style="color:#81c784; margin-left:16px;">← {co2: 412 ppm}</div>
+      </div>
+    </div>
+    <div class="col">
+      <h3>Что доказывает сценарий</h3>
+      <ul style="font-size:17px;">
+        <li><span class="accent">NFR-3</span>: новый тип = новый файл плагина</li>
+        <li>CNT-2 (ядро) не изменяется, не перезапускается</li>
+        <li>Формализованный интерфейс DeviceAdapter — условие выполнимости</li>
+      </ul>
+      <h3 style="margin-top:16px;">Задействованные сущности</h3>
+      <ul style="font-size:17px;">
+        <li>ENT-1 (Device) — новая запись</li>
+        <li>ENT-2 (Capability) — возможности ESP32</li>
+        <li>ENT-6 (EventLog) — device_registered</li>
+      </ul>
+      <div style="margin-top:14px; padding:10px; background:#1a3a2a; border-left:4px solid #66bb6a; font-size:16px;">
+        SC-4 — архитектурное доказательство плагинности без изменения ядра
+      </div>
+    </div>
+  </div>
+  <div class="page-num">8 / 10</div>
+</section>
+
+<!-- Слайд 9: Производные требования -->
+<section class="slide">
+  <div class="iter-badge">Итерация 5</div>
+  <h2>Производные требования из модели данных</h2>
+  <p class="muted">Сущность ENT-6 (EventLog) порождает 4 технических требования, не сформулированных в каноне:</p>
+  <div class="cols" style="margin-top:14px;">
+    <div class="col">
+      <div style="background:#1e2a38; border-radius:8px; padding:16px; margin-bottom:12px;">
+        <div style="color:#4fc3f7; font-weight:bold; font-size:17px;">DR-1: Ротация журнала</div>
+        <div style="font-size:16px; margin-top:6px;">10 устройств × телеметрия каждые 5 с = 172 800 записей/сутки.</div>
+        <div style="font-size:16px; color:#78909c;">Требование: не более 30 дней или 500 000 записей; автоматическая ротация.</div>
+      </div>
+      <div style="background:#1e2a38; border-radius:8px; padding:16px;">
+        <div style="color:#4fc3f7; font-weight:bold; font-size:17px;">DR-2: Индексирование</div>
+        <div style="font-size:16px; margin-top:6px;">Без индекса запрос «последних N событий» = полное сканирование 500К строк.</div>
+        <div style="font-size:16px; color:#78909c;">Требование: EventLog(ts DESC) + составной (source, ts DESC).</div>
+      </div>
+    </div>
+    <div class="col">
+      <div style="background:#1e2a38; border-radius:8px; padding:16px; margin-bottom:12px;">
+        <div style="color:#4fc3f7; font-weight:bold; font-size:17px;">DR-3: Иммутабельность</div>
+        <div style="font-size:16px; margin-top:6px;">EventLog — аудит-трейл: записи не редактируются вручную.</div>
+        <div style="font-size:16px; color:#78909c;">Требование: REST API не должен предоставлять PUT/DELETE /events/{id}.</div>
+      </div>
+      <div style="background:#1e2a38; border-radius:8px; padding:16px;">
+        <div style="color:#4fc3f7; font-weight:bold; font-size:17px;">DR-4: JSON-поиск в прикладном слое</div>
+        <div style="font-size:16px; margin-top:6px;">Поля state, condition, params, payload — строки JSON в SQLite.</div>
+        <div style="font-size:16px; color:#78909c;">Требование: фильтрация по содержимому JSON — только в CNT-2/3, не в SQL.</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">9 / 10</div>
+</section>
+
+<!-- Слайд 10: Что не сделали / чему научились / дальше -->
+<section class="slide">
+  <div class="iter-badge">Итерация 5</div>
+  <div class="cols" style="margin-top:8px;">
+    <div class="col">
+      <h2>Что не сделали</h2>
+      <ul>
+        <li>SC-5 «Первый запуск: регистрация устройства» — FR-1 покрыт только косвенно в SC-4</li>
+        <li>Полная спецификация интерфейса DeviceAdapter — отложена до реализации</li>
+        <li>Нагрузочная оценка BLE connection pool — теоретическая</li>
+        <li>Схема миграций БД — не формализована</li>
+      </ul>
+      <div style="margin-top:12px; padding:10px; background:#2a1a1a; border-left:4px solid #ef5350; font-size:16px;">
+        Причина: сценарный анализ потребовал детальной проработки — особенно SC-3 (обработка ошибок)
+      </div>
+    </div>
+    <div class="col">
+      <h2>Чему научились</h2>
+      <h3>Методы и знания</h3>
+      <ul style="font-size:17px;">
+        <li>ER-моделирование: кардинальность, нормализация</li>
+        <li>Sequence diagrams: потоки управления по сценариям</li>
+        <li>Производные требования из анализа сущностей</li>
+        <li>NFR становятся измеримыми только через сценарии (NFR-1 в SC-1)</li>
+      </ul>
+      <h3 style="margin-top:12px;">Дальнейшие шаги — Итерация 6</h3>
+      <ul style="font-size:17px;">
+        <li>Реализация прототипа: FastAPI + симуляторы + движок правил</li>
+        <li>Web-панель с SSE (Server-Sent Events)</li>
+        <li>Демонстрация сценариев SC-1..SC-4 в рабочем коде</li>
+        <li>Итоговая трассировка: BG → FR → CNT → SC → ENT</li>
+      </ul>
+    </div>
+  </div>
+  <div class="page-num">10 / 10</div>
+</section>
+
+</body>
+</html>

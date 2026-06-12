@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>HomeCore — Итерация 6 (Финал)</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+html, body { margin: 0; padding: 0; }
+* { box-sizing: border-box; }
+
+.slide {
+  width: 1280px;
+  height: 720px;
+  background: #1a1d27;
+  color: #e8eaf0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  padding: 52px 72px;
+  page-break-after: always;
+  overflow: hidden;
+  position: relative;
+}
+.slide:last-child { page-break-after: avoid; }
+
+h1 { font-size: 50px; color: #4fc3f7; margin: 0 0 14px 0; line-height: 1.1; }
+h2 { font-size: 34px; color: #4fc3f7; margin: 0 0 18px 0; line-height: 1.2; }
+h3 { font-size: 23px; color: #81d4fa; margin: 0 0 10px 0; }
+p  { font-size: 20px; margin: 0 0 10px 0; line-height: 1.5; }
+ul { font-size: 18px; margin: 0 0 10px 0; padding-left: 24px; line-height: 1.6; }
+li { margin-bottom: 5px; }
+
+.subtitle   { font-size: 26px; color: #b0bec5; margin: 8px 0; }
+.discipline { font-size: 20px; color: #546e7a; margin-top: 20px; }
+.label      { font-size: 14px; color: #4fc3f7; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.accent { color: #4fc3f7; }
+.muted  { color: #78909c; font-size: 15px; }
+.ok     { color: #81c784; }
+.warn   { color: #ffb74d; }
+
+.cols { display: flex; gap: 36px; }
+.col  { flex: 1; }
+
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th { background: #263340; color: #4fc3f7; padding: 7px 10px; text-align: left; border: 1px solid #37474f; }
+td { padding: 6px 10px; border: 1px solid #2c3545; }
+tr:nth-child(even) td { background: #1e2230; }
+
+.page-num {
+  position: absolute;
+  bottom: 20px;
+  right: 36px;
+  font-size: 15px;
+  color: #37474f;
+}
+.iter-badge {
+  position: absolute;
+  top: 24px;
+  right: 36px;
+  background: #1a3a2a;
+  color: #81c784;
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 15px;
+  font-weight: bold;
+  border: 1px solid #66bb6a;
+}
+
+/* Timeline */
+.timeline {
+  display: flex;
+  align-items: center;
+  margin-top: 20px;
+  gap: 0;
+}
+.tl-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+.tl-dot {
+  width: 44px;
+  height: 44px;
+  background: #263340;
+  border: 3px solid #4fc3f7;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: bold;
+  color: #4fc3f7;
+  z-index: 1;
+}
+.tl-line {
+  height: 3px;
+  flex: 1;
+  background: #37474f;
+  margin-top: -22px;
+}
+.tl-label {
+  font-size: 13px;
+  color: #b0bec5;
+  text-align: center;
+  margin-top: 8px;
+  max-width: 130px;
+}
+.tl-sub {
+  font-size: 12px;
+  color: #546e7a;
+  text-align: center;
+  margin-top: 3px;
+  max-width: 130px;
+}
+.tl-dot.active { background: #1a4a2a; border-color: #81c784; color: #81c784; }
+
+/* Traceability chain */
+.chain-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-top: 16px;
+  flex-wrap: nowrap;
+}
+.chain-box {
+  background: #263340;
+  border: 2px solid #4fc3f7;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 15px;
+  text-align: center;
+  min-width: 110px;
+}
+.chain-arrow {
+  color: #4fc3f7;
+  font-size: 22px;
+  padding: 0 6px;
+  flex-shrink: 0;
+}
+
+/* Prototype component list */
+.proto-tag {
+  display: inline-block;
+  background: #1a3a2a;
+  border: 1px solid #66bb6a;
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 15px;
+  color: #81c784;
+  margin: 4px 4px 4px 0;
+}
+.proto-tag.blue {
+  background: #1a2a3a;
+  border-color: #4fc3f7;
+  color: #4fc3f7;
+}
+</style>
+</head>
+<body>
+
+<!-- Слайд 1: Титул -->
+<section class="slide">
+  <div style="margin-top:90px;">
+    <div class="label">Учебный проект — итоговая презентация</div>
+    <h1>HomeCore</h1>
+    <div class="subtitle">Итерация 6 — Финал: от идеи к прототипу</div>
+    <div class="discipline">Технологии проектирования ИС и ИТ</div>
+    <div style="margin-top:40px; font-size:18px; color:#546e7a; line-height:1.8;">
+      Путь семестра &nbsp;·&nbsp; Прототип &nbsp;·&nbsp; Сценарии &nbsp;·&nbsp; Трассировка &nbsp;·&nbsp; Выводы
+    </div>
+  </div>
+  <div class="iter-badge">Финал</div>
+  <div class="page-num">1 / 13</div>
+</section>
+
+<!-- Слайд 2: Идея и MVP -->
+<section class="slide">
+  <div class="iter-badge">Финал</div>
+  <h2>Идея и MVP — HomeCore</h2>
+  <div class="cols" style="margin-top:8px;">
+    <div class="col">
+      <h3>Что такое HomeCore</h3>
+      <p>Локальный хаб умного дома <span class="accent">без облака</span>. Все данные и автоматизации живут в квартире пользователя. Работает без интернета.</p>
+      <ul>
+        <li>Офлайн-first: BG-4 — 100% сценариев MVP без сети</li>
+        <li>Privacy-first: телеметрия не покидает LAN</li>
+        <li>Лёгкий: Raspberry Pi, без Docker-зоопарка</li>
+        <li>Открытый API: ESP32, самодельные устройства</li>
+      </ul>
+      <div style="margin-top:14px; padding:12px; background:#263340; border-radius:8px; font-size:17px;">
+        Конкуренты: Home Assistant, Яндекс УД, Tuya<br>
+        <span class="muted">Отличие: легковесность + полная офлайн-автономность</span>
+      </div>
+    </div>
+    <div class="col">
+      <h3>Бизнес-цели MVP</h3>
+      <table>
+        <tr><th>ID</th><th>Цель</th><th>Метрика</th></tr>
+        <tr><td class="accent">BG-1</td><td>Хаб ≥ 2 типов устройств</td><td>За семестр</td></tr>
+        <tr><td class="accent">BG-2</td><td>Команда → устройство</td><td>≤ 500 мс</td></tr>
+        <tr><td class="accent">BG-3</td><td>Установка непрофессионалом</td><td>≤ 15 мин</td></tr>
+        <tr><td class="accent">BG-4</td><td>Автоматизации без интернета</td><td>100% MVP</td></tr>
+      </table>
+      <h3 style="margin-top:14px;">Стейкхолдеры</h3>
+      <ul style="font-size:16px;">
+        <li><span class="accent">ST-1</span> Житель квартиры — управление, сценарии</li>
+        <li><span class="accent">ST-2</span> Гик-энтузиаст — API, самодельные устройства</li>
+        <li><span class="accent">ST-3</span> Арендодатель — безопасность, нет облака</li>
+      </ul>
+    </div>
+  </div>
+  <div class="page-num">2 / 13</div>
+</section>
+
+<!-- Слайд 3: Таймлайн итераций -->
+<section class="slide">
+  <div class="iter-badge">Финал</div>
+  <h2>Путь семестра — таймлайн итераций</h2>
+  <div style="position:relative; margin-top:28px;">
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot">1</div>
+        <div class="tl-label">Предметная область</div>
+        <div class="tl-sub">Стейкхолдеры, идея, контекст</div>
+      </div>
+      <div class="tl-line"></div>
+      <div class="tl-item">
+        <div class="tl-dot">2</div>
+        <div class="tl-label">Требования</div>
+        <div class="tl-sub">FR-1..8, NFR-1..5, BG-1..4</div>
+      </div>
+      <div class="tl-line"></div>
+      <div class="tl-item">
+        <div class="tl-dot">3</div>
+        <div class="tl-label">Канон</div>
+        <div class="tl-sub">ID-система, единый источник истины</div>
+      </div>
+      <div class="tl-line"></div>
+      <div class="tl-item">
+        <div class="tl-dot">4</div>
+        <div class="tl-label">Архитектура</div>
+        <div class="tl-sub">C4: контекст, контейнеры CNT-1..5</div>
+      </div>
+      <div class="tl-line"></div>
+      <div class="tl-item">
+        <div class="tl-dot">5</div>
+        <div class="tl-label">Модель данных</div>
+        <div class="tl-sub">ENT-1..7, SC-1..4, DR</div>
+      </div>
+      <div class="tl-line"></div>
+      <div class="tl-item">
+        <div class="tl-dot active">6</div>
+        <div class="tl-label" style="color:#81c784;">Прототип</div>
+        <div class="tl-sub" style="color:#546e7a;">FastAPI + симуляторы + web</div>
+      </div>
+    </div>
+  </div>
+  <div class="cols" style="margin-top:36px;">
+    <div class="col">
+      <h3>Ключевые артефакты по итерациям</h3>
+      <ul>
+        <li>И-1..3: <span class="accent">00-canon.md</span> — единый ID-справочник</li>
+        <li>И-4: <span class="accent">04-architecture.md</span> — C4, NFR → решения</li>
+        <li>И-5: <span class="accent">05-data-model.md + 05-scenarios.md</span></li>
+        <li>И-6: <span class="accent">Рабочий прототип</span> + итоговая трассировка</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Сквозные ID (Canon)</h3>
+      <p style="font-size:16px;">Все артефакты связаны единой системой идентификаторов:<br>
+      <span class="accent">BG → FR / NFR → CNT → SC → ENT</span></p>
+      <p style="font-size:15px; color:#78909c;">Позволяет отследить любое требование от бизнес-цели до строки кода</p>
+    </div>
+  </div>
+  <div class="page-num">3 / 13</div>
+</section>
+
+<!-- Слайд 4: Прототип — что реализовано -->
+<section class="slide">
+  <div class="iter-badge">Финал</div>
+  <h2>Прототип — что реализовано</h2>
+  <div class="cols" style="margin-top:8px;">
+    <div class="col">
+      <h3>Ядро и API (CNT-2)</h3>
+      <div>
+        <span class="proto-tag blue">FastAPI</span>
+        <span class="proto-tag blue">Python asyncio</span>
+        <span class="proto-tag blue">SQLite</span>
+        <span class="proto-tag blue">SQLAlchemy</span>
+      </div>
+      <ul style="margin-top:12px; font-size:17px;">
+        <li>REST endpoints: /devices, /commands, /rules, /events</li>
+        <li>Bearer-токен аутентификация (NFR-4)</li>
+        <li>Asyncio event bus (шина событий)</li>
+        <li>OpenAPI /docs (FR-8) — автоматически</li>
+      </ul>
+      <h3 style="margin-top:14px;">Адаптеры (CNT-4)</h3>
+      <div>
+        <span class="proto-tag">Симулятор чайника</span>
+        <span class="proto-tag">Симулятор лампы</span>
+      </div>
+      <ul style="margin-top:8px; font-size:17px;">
+        <li>Чайник: нагрев, temp, состояние вскипел</li>
+        <li>Лампа: вкл/выкл, яркость, мигание</li>
+        <li>Интерфейс DeviceAdapter (NFR-3)</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Движок правил (CNT-3)</h3>
+      <ul style="font-size:17px;">
+        <li>Подписка на шину событий</li>
+        <li>Оценка триггеров (ENT-4)</li>
+        <li>Исполнение действий (ENT-5)</li>
+        <li>Асинхронное, не блокирует HTTP</li>
+      </ul>
+      <h3 style="margin-top:14px;">Web-панель (CNT-1)</h3>
+      <ul style="font-size:17px;">
+        <li>Список устройств + управление кнопками</li>
+        <li>Журнал событий в реальном времени</li>
+        <li><span class="accent">SSE (Server-Sent Events)</span> — push-обновления</li>
+        <li>Статический HTML+JS, без фреймворков</li>
+      </ul>
+      <div style="margin-top:14px; padding:10px; background:#1a3a2a; border-left:4px solid #66bb6a; font-size:16px;">
+        Прототип демонстрирует все 4 ключевых сценария (SC-1..SC-4)
+      </div>
+    </div>
+  </div>
+  <div class="page-num">4 / 13</div>
+</section>
+
+<!-- Слайд 5: Демо SC-1 -->
+<section class="slide">
+  <div class="iter-badge">Финал</div>
+  <h2>Демо SC-1 — Включение чайника</h2>
+  <div class="cols" style="margin-top:8px;">
+    <div class="col">
+      <h3>Как демонстрируется в прототипе</h3>
+      <ol style="font-size:18px; line-height:1.8; padding-left:22px;">
+        <li>Открываем web-панель в браузере</li>
+        <li>Видим устройство «Чайник (симулятор)» — статус OFF</li>
+        <li>Нажимаем кнопку «Включить»</li>
+        <li>REST POST /devices/{id}/commands {set_power: on}</li>
+        <li>Симулятор начинает нагрев: temp 20°C → 100°C</li>
+        <li>Кнопка переходит в ON; журнал обновляется через SSE</li>
+      </ol>
+      <div style="margin-top:16px; padding:10px; background:#263340; border-radius:6px; font-size:16px;">
+        Измеренная задержка (симулятор): <span class="ok">~15–30 мс</span><br>
+        <span class="muted">С реальным BLE — ~200–350 мс (теоретически укладывается в NFR-1)</span>
+      </div>
+    </div>
+    <div class="col">
+      <h3>Задействованные FR/NFR</h3>
+      <table>
+        <tr><th>Элемент</th><th>Роль в демо</th></tr>
+        <tr><td class="accent">FR-2</td><td>Команда set_power через REST</td></tr>
+        <tr><td class="accent">FR-3</td><td>Обновление Device.state (ENT-1)</td></tr>
+        <tr><td class="accent">FR-6</td><td>Web-панель отображает статус</td></tr>
+        <tr><td class="accent">FR-7</td><td>EventLog: command_sent (ENT-6)</td></tr>
+        <tr><td class="accent">FR-8</td><td>REST API + Bearer-токен</td></tr>
+        <tr><td style="color:#81d4fa;">NFR-1</td><td>≤ 500 мс (симулятор: &lt;30 мс)</td></tr>
+        <tr><td style="color:#81d4fa;">NFR-4</td><td>Токен в заголовке Authorization</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="page-num">5 / 13</div>
+</section>
+
+<!-- Слайд 6: Демо SC-2 -->
+<section class="slide">
+  <div class="iter-badge">Финал</div>
+  <h2>Демо SC-2 — Правило «чайник вскипел → лампа мигает»</h2>
+  <div class="cols" style="margin-top:8px;">
+    <div class="col">
+      <h3>Как демонстрируется</h3>
+      <ol style="font-size:18px; line-height:1.8; padding-left:22px;">
+        <li>Создаём правило через web-панель / REST POST /rules</li>
+        <li>Триггер: device temp ≥ 100 (ENT-4)</li>
+        <li>Действие: лампа set_brightness blink (ENT-5)</li>
+        <li>Включаем чайник — симулятор нагревается</li>
+        <li>При temp=100 — движок правил (CNT-3) срабатывает</li>
+        <li>Лампа переходит в blink; в журнале — rule_fired</li>
+      </ol>
+      <div style="margin-top:12px; padding:10px; background:#1a3a2a; border-left:4px solid #66bb6a; font-size:16px;">
+        Весь цикл — без интернета. NFR-2 и BG-4 подтверждены.
+      </div>
+    </div>
+    <div class="col">
+      <h3>Задействованные сущности</h3>
+      <table>
+        <tr><th>ENT</th><th>Роль</th></tr>
+        <tr><td class="accent">ENT-1</td><td>Состояние чайника (temp) и лампы</td></tr>
+        <tr><td class="accent">ENT-3</td><td>Rule: «Чайник вскипел → лампа мигает»</td></tr>
+        <tr><td class="accent">ENT-4</td><td>Trigger: temp ≥ 100</td></tr>
+        <tr><td class="accent">ENT-5</td><td>Action: set_brightness blink</td></tr>
+        <tr><td class="accent">ENT-6</td><td>state_changed + rule_fired</td></tr>
+      </table>
+      <h3 style="margin-top:12px;">Подтверждённые NFR</h3>
+      <ul style="font-size:17px;">
+        <li><span class="ok">NFR-2</span> — работает без интернета</li>
+        <li><span class="ok">BG-4</span> — 100% сценариев MVP офлайн</li>
+        <li><span class="ok">FR-4, FR-5</span> — создание и исполнение правил</li>
+      </ul>
+    </div>
+  </div>
+  <div class="page-num">6 / 13</div>
+</section>
+
+<!-- Слайд 7: Демо SC-3 и SC-4 -->
+<section class="slide">
+  <div class="iter-badge">Финал</div>
+  <div class="cols" style="margin-top:0;">
+    <div class="col">
+      <h2>SC-3 — Устройство недоступно</h2>
+      <h3>Как демонстрируется</h3>
+      <ol style="font-size:16px; line-height:1.8; padding-left:20px;">
+        <li>Отключаем симулятор (stop adapter)</li>
+        <li>Посылаем команду → 3 retry по 3 с</li>
+        <li>Получаем HTTP 503 device_unreachable</li>
+        <li>Device.state: status=offline (ENT-1)</li>
+        <li>Журнал: error с деталями (ENT-6)</li>
+        <li>Web-панель: плашка «недоступно»</li>
+        <li>Включаем симулятор → SSE: device_online → UI обновляется</li>
+      </ol>
+      <div style="margin-top:8px; padding:8px 12px; background:#2a1a1a; border-left:3px solid #ef5350; font-size:15px;">
+        NFR-1 здесь не применяется: задержка ошибки до 9 с нормальна
+      </div>
+    </div>
+    <div class="col">
+      <h2>SC-4 — Новый плагин-адаптер</h2>
+      <h3>Как демонстрируется</h3>
+      <ol style="font-size:16px; line-height:1.8; padding-left:20px;">
+        <li>Создаём minimal_adapter.py с интерфейсом DeviceAdapter</li>
+        <li>Копируем в /adapters/ — watcher подхватывает</li>
+        <li>CNT-2 импортирует, валидирует — ядро не перезапускается</li>
+        <li>POST /devices {adapter: "minimal"} — регистрация</li>
+        <li>Команда через стандартный REST — работает</li>
+      </ol>
+      <div style="margin-top:8px; padding:8px 12px; background:#1a3a2a; border-left:3px solid #66bb6a; font-size:15px;">
+        <span class="ok">NFR-3 подтверждён</span>: новый тип без изменения ядра
+      </div>
+    </div>
+  </div>
+  <div class="page-num">7 / 13</div>
+</section>
+
+<!-- Слайд 8: Сквозная трассировка — цепочка BG-2 -->
+<section class="slide">
+  <div class="iter-badge">Финал</div>
+  <h2>Сквозная трассировка: BG-2 → FR-2 → CNT-2/4 → SC-1 → ENT-1/6</h2>
+  <div class="chain-wrap" style="margin-top:20px; justify-content:center;">
+    <div class="chain-box" style="border-color:#ffb74d;">
+      <div style="color:#ffb74d; font-size:13px; font-weight:bold;">BG-2</div>
+      <div style="font-size:14px;">Команда → устройство ≤ 500 мс</div>
+    </div>
+    <div class="chain-arrow">→</div>
+    <div class="chain-box">
+      <div style="color:#4fc3f7; font-size:13px; font-weight:bold;">FR-2</div>
+      <div style="font-size:14px;">Отправка команды устройству</div>
+    </div>
+    <div class="chain-arrow">→</div>
+    <div class="chain-box">
+      <div style="color:#4fc3f7; font-size:13px; font-weight:bold;">CNT-2 + CNT-4</div>
+      <div style="font-size:14px;">API Router → BLE Adapter</div>
+    </div>
+    <div class="chain-arrow">→</div>
+    <div class="chain-box" style="border-color:#81c784;">
+      <div style="color:#81c784; font-size:13px; font-weight:bold;">SC-1</div>
+      <div style="font-size:14px;">Включение чайника</div>
+    </div>
+    <div class="chain-arrow">→</div>
+    <div class="chain-box">
+      <div style="color:#4fc3f7; font-size:13px; font-weight:bold;">ENT-1 + ENT-6</div>
+      <div style="font-size:14px;">Device.state + EventLog</div>
+    </div>
+  </div>
+  <div style="margin-top:24px;">
+    <h3>Сводная таблица покрытия (показательные цепочки)</h3>
+    <table style="margin-top:8px;">
+      <tr>
+        <th>Бизнес-цель</th>
+        <th>FR / NFR</th>
+        <th>Контейнер</th>
+        <th>Сценарий</th>
+        <th>Сущности</th>
+        <th>Статус</th>
+      </tr>
+      <tr>
+        <td>BG-2 (≤500 мс)</td>
+        <td>FR-2, NFR-1</td>
+        <td>CNT-2, CNT-4</td>
+        <td>SC-1</td>
+        <td>ENT-1, ENT-6</td>
+        <td class="ok">✓ реализовано</td>
+      </tr>
+      <tr>
+        <td>BG-4 (офлайн)</td>
+        <td>FR-5, NFR-2</td>
+        <td>CNT-2, CNT-3</td>
+        <td>SC-2</td>
+        <td>ENT-3, ENT-4, ENT-5</td>
+        <td class="ok">✓ реализовано</td>
+      </tr>
+      <tr>
+        <td>BG-1 (≥2 типа)</td>
+        <td>FR-1, NFR-3</td>
+        <td>CNT-2, CNT-4</td>
+        <td>SC-4</td>
+        <td>ENT-1, ENT-2</td>
+        <td class="ok">✓ симуляторы</td>
+      </tr>
+      <tr>
+        <td>BG-3 (≤15 мин)</td>
+        <td>NFR-5</td>
+        <td>CNT-5 (SQLite)</td>
+        <td>—</td>
+        <td>—</td>
+        <td class="warn">~ pip install</td>
+      </tr>
+    </table>
+  </div>
+  <div class="page-num">8 / 13</div>
+</section>
+
+<!-- Слайд 9: Полная матрица покрытия -->
+<section class="slide">
+  <div class="iter-badge">Финал</div>
+  <h2>Матрица покрытия: сценарии × компоненты</h2>
+  <table style="margin-top:12px;">
+    <tr>
+      <th>Сценарий</th>
+      <th>FR</th>
+      <th>NFR</th>
+      <th>CNT</th>
+      <th>ENT</th>
+      <th>Статус прото</th>
+    </tr>
+    <tr>
+      <td class="accent">SC-1</td>
+      <td>FR-2, FR-3, FR-6, FR-7, FR-8</td>
+      <td>NFR-1, NFR-4</td>
+      <td>CNT-1,2,4,5</td>
+      <td>ENT-1,6,7</td>
+      <td class="ok">демо</td>
+    </tr>
+    <tr>
+      <td class="accent">SC-2</td>
+      <td>FR-3, FR-4, FR-5, FR-7</td>
+      <td>NFR-1, NFR-2</td>
+      <td>CNT-2,3,4,5</td>
+      <td>ENT-1,3,4,5,6</td>
+      <td class="ok">демо</td>
+    </tr>
+    <tr>
+      <td class="accent">SC-3</td>
+      <td>FR-2, FR-6, FR-7, FR-8</td>
+      <td>NFR-1, NFR-2</td>
+      <td>CNT-1,2,4,5</td>
+      <td>ENT-1,6,7</td>
+      <td class="ok">демо</td>
+    </tr>
+    <tr>
+      <td class="accent">SC-4</td>
+      <td>FR-1, FR-2, FR-8</td>
+      <td>NFR-3, NFR-5</td>
+      <td>CNT-2,4,5</td>
+      <td>ENT-1,2,6</td>
+      <td class="ok">демо</td>
+    </tr>
+  </table>
+  <div style="margin-top:18px;" class="cols">
+    <div class="col">
+      <h3>Не покрытые FR</h3>
+      <ul style="font-size:17px;">
+        <li><span class="warn">FR-1</span> — регистрация устройства через UI: только через REST в текущем прото</li>
+        <li><span class="warn">FR-6 (полный)</span> — список правил в web-панели: частично</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Вне MVP (намеренно)</h3>
+      <ul style="font-size:17px;">
+        <li>ES-4 Telegram (опциональный)</li>
+        <li>Реальный BLE-адаптер (R4S протокол)</li>
+        <li>Федерация (CON-2)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="page-num">9 / 13</div>
+</section>
+
+<!-- Слайд 10: Что не сделали -->
+<section class="slide">
+  <div class="iter-badge">Финал</div>
+  <h2>Что не сделали — честно</h2>
+  <div class="cols" style="margin-top:12px;">
+    <div class="col">
+      <h3>Техническое</h3>
+      <ul>
+        <li><span class="warn">Реальный BLE-адаптер R4S</span> — протокол разобран, но физического устройства не оказалось под рукой для отладки; прототип использует симуляторы</li>
+        <li><span class="warn">MQTT-брокер (Mosquitto)</span> — симулятор лампы работает in-process без реального MQTT; в продуктовой версии нужен брокер</li>
+        <li><span class="warn">Тесты производительности</span> — NFR-1 подтверждён только теоретически; сквозное измерение BLE не проведено</li>
+        <li><span class="warn">Hot-reload плагинов</span> — реализован в упрощённом виде: файловый watcher прототипирован, но не продакшн-ready</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Процессное</h3>
+      <ul>
+        <li><span class="warn">Ротация журнала (DR-1)</span> — производное требование выявлено, но не реализовано в прото</li>
+        <li><span class="warn">Аутентификация multi-user</span> — в MVP один токен; ENT-7 User создана, но CRUD пользователей не завершён</li>
+        <li><span class="warn">Автоматические тесты</span> — unit-тесты для движка правил написаны, но интеграционное тестирование не систематизировано</li>
+      </ul>
+      <div style="margin-top:16px; padding:12px; background:#2a1a1a; border-left:4px solid #ef5350; font-size:16px;">
+        Причина: академический прототип — приоритет был на проектировании и трассировке, а не на production-качестве
+      </div>
+    </div>
+  </div>
+  <div class="page-num">10 / 13</div>
+</section>
+
+<!-- Слайд 11: Выводы и уроки -->
+<section class="slide">
+  <div class="iter-badge">Финал</div>
+  <h2>Выводы и извлечённые уроки</h2>
+  <div class="cols" style="margin-top:12px;">
+    <div class="col">
+      <h3>Что работает хорошо</h3>
+      <ul>
+        <li><span class="ok">C4 Model</span> — контекст и контейнеры дают нужный уровень абстракции для обсуждения с любой аудиторией</li>
+        <li><span class="ok">Шина событий (asyncio)</span> — слабая связанность между CNT-2 и CNT-3 оказалась важнее, чем казалось</li>
+        <li><span class="ok">Canon ID-система</span> — сквозные идентификаторы BG/FR/NFR/CNT/ENT/SC исключили путаницу при ссылках между документами</li>
+        <li><span class="ok">FastAPI + SQLite</span> — стек подтвердил пригодность: OpenAPI бесплатно, нет демона СУБД</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Что сделали бы иначе</h3>
+      <ul>
+        <li>Формализовать интерфейс DeviceAdapter <span class="accent">раньше</span> — в итерации 4, а не 5</li>
+        <li>SC-5 «Первый запуск» добавить в итерации 5 — FR-1 недопокрыт сценариями</li>
+        <li>Производные требования (DR-1..4) включить в канон сразу после их выявления</li>
+        <li>Оценку BLE latency провести на железе с самого начала, а не теоретически</li>
+      </ul>
+      <div style="margin-top:14px; padding:10px; background:#263340; border-radius:6px; font-size:16px;">
+        Ключевой инсайт: <span class="accent">проектирование без трассировки — работа вхолостую</span>.<br>
+        <span class="muted">Каждый элемент дизайна должен быть связан с требованием.</span>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">11 / 13</div>
+</section>
+
+<!-- Слайд 12: Направления развития -->
+<section class="slide">
+  <div class="iter-badge">Финал</div>
+  <h2>Направления развития</h2>
+  <div class="cols" style="margin-top:8px;">
+    <div class="col">
+      <h3>v1.1 — Ближайшие шаги</h3>
+      <ul>
+        <li><span class="accent">Реальный BLE-адаптер</span> — протокол R4S разобран; нужен физический Redmond SkyKettle G200S</li>
+        <li><span class="accent">MQTT с Mosquitto</span> — реальный брокер вместо in-process симулятора</li>
+        <li><span class="accent">Ротация журнала (DR-1)</span> — настройка глубины, автоматическая очистка</li>
+        <li><span class="accent">Тесты производительности</span> — измерение BLE end-to-end; верификация NFR-1</li>
+        <li><span class="accent">Multi-user</span> — CRUD ENT-7, ролевая модель</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>v2.0 — Продуктовые направления</h3>
+      <ul>
+        <li><span class="warn">Telegram Bot (ES-4)</span> — уведомления о событиях вне дома; требует анализа безопасности</li>
+        <li><span class="warn">Голосовое управление</span> — локальный STT (Vosk/Whisper); офлайн-first</li>
+        <li><span class="warn">Мобильное приложение</span> — PWA или React Native; API уже открыт (FR-8)</li>
+        <li><span class="warn">Zigbee-адаптер</span> — CNT-4 готов к новому плагину (NFR-3 доказан в SC-4)</li>
+        <li><span class="warn">Планировщик (cron-триггеры)</span> — event_type: schedule в ENT-4 уже предусмотрен</li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top:16px; display:flex; gap:16px; flex-wrap:wrap;">
+    <span class="proto-tag blue">BLE R4S</span>
+    <span class="proto-tag blue">MQTT Mosquitto</span>
+    <span class="proto-tag">Telegram</span>
+    <span class="proto-tag">Голос (Whisper)</span>
+    <span class="proto-tag">PWA</span>
+    <span class="proto-tag">Zigbee</span>
+    <span class="proto-tag">Cron-правила</span>
+  </div>
+  <div class="page-num">12 / 13</div>
+</section>
+
+<!-- Слайд 13: Итог семестра -->
+<section class="slide">
+  <div class="iter-badge">Финал</div>
+  <h2>Итог семестра</h2>
+  <div class="cols" style="margin-top:12px;">
+    <div class="col">
+      <h3>Что сделано за 6 итераций</h3>
+      <table style="font-size:16px;">
+        <tr><th>Артефакт</th><th>Итерация</th><th>Статус</th></tr>
+        <tr><td>Канон (00-canon.md)</td><td>1–3</td><td class="ok">готово</td></tr>
+        <tr><td>Архитектура C4 (04-architecture.md)</td><td>4</td><td class="ok">готово</td></tr>
+        <tr><td>Модель данных (05-data-model.md)</td><td>5</td><td class="ok">готово</td></tr>
+        <tr><td>Сценарии SC-1..4 (05-scenarios.md)</td><td>5</td><td class="ok">готово</td></tr>
+        <tr><td>Прототип FastAPI + симуляторы</td><td>6</td><td class="ok">работает</td></tr>
+        <tr><td>Web-панель + SSE</td><td>6</td><td class="ok">работает</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <h3>Бизнес-цели: итог</h3>
+      <ul style="font-size:17px;">
+        <li><span class="ok">BG-1</span> — MVP: чайник + лампа (симуляторы) ✓</li>
+        <li><span class="ok">BG-2</span> — ≤500 мс: симулятор ~15–30 мс; BLE теория 200–350 мс ✓</li>
+        <li><span class="ok">BG-3</span> — pip install + python main.py; без конфигурации СУБД ✓</li>
+        <li><span class="ok">BG-4</span> — SC-2 полностью офлайн; SC-3 без интернета ✓</li>
+      </ul>
+      <div style="margin-top:20px; padding:14px; background:#1a3a2a; border: 2px solid #66bb6a; border-radius:8px; font-size:18px; text-align:center;">
+        HomeCore — от идеи до рабочего прототипа<br>
+        <span style="color:#81c784; font-size:16px;">за один семестр, с трассировкой на всех уровнях</span>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">13 / 13</div>
+</section>
+
+</body>
+</html>

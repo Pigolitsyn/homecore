@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HomeCore — Умный дом</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2d3150;
+      --accent: #5b7cfa;
+      --accent-dim: #3a5080;
+      --green: #3ecf8e;
+      --red: #f35959;
+      --yellow: #f5c542;
+      --text: #e2e6ff;
+      --text-dim: #7b82a8;
+      --radius: 12px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 18px; font-weight: 700; letter-spacing: .5px; }
+    header .subtitle { color: var(--text-dim); font-size: 12px; }
+
+    #conn-badge {
+      margin-left: auto;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface2);
+      color: var(--text-dim);
+    }
+    #conn-badge.ok { background: #1a3d2d; color: var(--green); }
+    #conn-badge.err { background: #3d1a1a; color: var(--red); }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px;
+      display: grid;
+      gap: 24px;
+    }
+
+    section h2 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-dim);
+      margin-bottom: 12px;
+    }
+
+    /* ---- Карточки устройств ---- */
+    #devices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .device-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: border-color .2s;
+    }
+    .device-card.online { border-color: var(--accent-dim); }
+    .device-card.offline { border-color: var(--red); opacity: .8; }
+    .device-card.blink-active { border-color: var(--yellow); }
+
+    .device-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .device-icon { font-size: 28px; }
+    .device-name { font-weight: 600; font-size: 15px; }
+    .device-type { color: var(--text-dim); font-size: 11px; }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      margin-left: auto;
+      background: var(--text-dim);
+    }
+    .status-dot.online { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .status-dot.offline { background: var(--red); }
+
+    .device-state {
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      line-height: 1.8;
+      color: var(--text-dim);
+    }
+    .device-state .val { color: var(--text); font-weight: 500; }
+
+    .device-controls { display: flex; flex-direction: column; gap: 8px; }
+    .ctrl-row { display: flex; gap: 8px; align-items: center; }
+
+    button {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      transition: background .15s, border-color .15s;
+    }
+    button:hover { background: var(--accent-dim); border-color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); }
+    button.primary:hover { background: #4066d4; }
+    button.danger { background: #3d1a1a; border-color: var(--red); color: var(--red); }
+    button.danger:hover { background: #5a2020; }
+
+    input[type=range] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+    input[type=number] {
+      width: 60px;
+      padding: 6px 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .offline-badge {
+      display: none;
+      background: var(--red);
+      color: white;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+    .device-card.offline .offline-badge { display: inline-block; }
+
+    /* ---- Правила ---- */
+    #rules-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .rule-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .rule-enabled { width: 10px; height: 10px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+    .rule-enabled.disabled { background: var(--text-dim); }
+    .rule-name { font-weight: 500; }
+    .rule-desc { color: var(--text-dim); font-size: 12px; margin-top: 2px; }
+    .rule-fired { margin-left: auto; font-size: 11px; color: var(--yellow); display: none; }
+    .rule-fired.show { display: block; }
+
+    /* ---- Журнал событий ---- */
+    #event-log {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    #event-log-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #event-log-header span { color: var(--text-dim); font-size: 12px; }
+    #event-log-header button { margin-left: auto; padding: 4px 10px; font-size: 11px; }
+
+    #event-log-body {
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 8px 0;
+    }
+    .event-item {
+      padding: 7px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border);
+      animation: fadeIn .3s ease;
+    }
+    .event-item:last-child { border-bottom: none; }
+    @keyframes fadeIn { from { opacity:0; transform: translateY(-4px); } to { opacity:1; } }
+
+    .ev-time { color: var(--text-dim); font-size: 11px; min-width: 56px; font-family: monospace; }
+    .ev-source {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--surface2);
+      color: var(--text-dim);
+      min-width: 70px;
+      text-align: center;
+    }
+    .ev-source.rule_engine { background: #1e2a4a; color: var(--accent); }
+    .ev-source.device { background: #1a2d1a; color: var(--green); }
+    .ev-source.api { background: #2d2a1a; color: var(--yellow); }
+    .ev-source.system { background: #2a1a2d; color: #b57bfa; }
+
+    .ev-type { font-weight: 500; font-size: 12px; min-width: 140px; }
+    .ev-type.error { color: var(--red); }
+    .ev-type.rule_fired { color: var(--yellow); }
+    .ev-type.kettle\\.boiled { color: #ff9d42; }
+
+    .ev-payload { color: var(--text-dim); font-size: 11px; font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
+
+    #log-empty { padding: 24px; text-align: center; color: var(--text-dim); font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <span style="font-size:22px">🏠</span>
+  <div>
+    <h1>HomeCore</h1>
+    <div class="subtitle">Умный дом · итерация 6</div>
+  </div>
+  <div id="conn-badge">SSE: ...</div>
+</header>
+
+<main>
+  <!-- Устройства -->
+  <section>
+    <h2>Устройства</h2>
+    <div id="devices-grid">
+      <div style="color:var(--text-dim);padding:20px">Загрузка...</div>
+    </div>
+  </section>
+
+  <!-- Правила -->
+  <section>
+    <h2>Правила автоматизации</h2>
+    <div id="rules-list">
+      <div style="color:var(--text-dim);padding:12px">Загрузка...</div>
+    </div>
+  </section>
+
+  <!-- Журнал событий -->
+  <section>
+    <h2>Журнал событий</h2>
+    <div id="event-log">
+      <div id="event-log-header">
+        <span id="ev-count">0 событий</span>
+        <button onclick="clearLog()">Очистить</button>
+      </div>
+      <div id="event-log-body">
+        <div id="log-empty">Нет событий</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ---- Состояние приложения ----
+const state = {
+  devices: {},   // id → объект устройства
+  rules: [],
+  events: [],
+  maxEvents: 100,
+};
+
+// ---- API-хелперы ----
+const API = '/api/v1';
+
+async function apiFetch(path, opts = {}) {
+  const res = await fetch(API + path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...opts,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: res.statusText }));
+    throw new Error(JSON.stringify(err.detail || err));
+  }
+  return res.json();
+}
+
+async function sendCommand(deviceId, command, params = {}) {
+  try {
+    const result = await apiFetch(`/devices/${deviceId}/commands`, {
+      method: 'POST',
+      body: JSON.stringify({ command, params }),
+    });
+    // Обновим состояние устройства из ответа
+    if (result.state && state.devices[deviceId]) {
+      state.devices[deviceId].state = result.state;
+      renderDevices();
+    }
+    return result;
+  } catch (e) {
+    alert('Ошибка команды: ' + e.message);
+    throw e;
+  }
+}
+
+// ---- Загрузка данных ----
+async function loadDevices() {
+  try {
+    const devices = await apiFetch('/devices');
+    state.devices = {};
+    devices.forEach(d => state.devices[d.id] = d);
+    renderDevices();
+  } catch (e) {
+    console.error('Ошибка загрузки устройств', e);
+  }
+}
+
+async function loadRules() {
+  try {
+    const rules = await apiFetch('/rules');
+    state.rules = rules;
+    renderRules();
+  } catch (e) {
+    console.error('Ошибка загрузки правил', e);
+  }
+}
+
+async function loadEvents() {
+  try {
+    const events = await apiFetch('/events?limit=50');
+    state.events = events.reverse(); // в хронологическом порядке
+    renderLog();
+  } catch (e) {
+    console.error('Ошибка загрузки событий', e);
+  }
+}
+
+// ---- Рендер устройств ----
+function renderDevices() {
+  const grid = document.getElementById('devices-grid');
+  const devices = Object.values(state.devices);
+  if (!devices.length) {
+    grid.innerHTML = '<div style="color:var(--text-dim)">Нет устройств</div>';
+    return;
+  }
+  grid.innerHTML = devices.map(d => renderDeviceCard(d)).join('');
+}
+
+function renderDeviceCard(d) {
+  const s = d.state || {};
+  const isOnline = d.online && !s.offline;
+  const statusClass = isOnline ? 'online' : 'offline';
+  const blinkClass = s.blink ? 'blink-active' : '';
+  const icon = d.type === 'kettle' ? '☕' : '💡';
+
+  let stateHtml = '';
+  let controlsHtml = '';
+
+  if (d.type === 'kettle') {
+    stateHtml = `
+      <div>Питание: <span class="val">${s.power ? 'ВКЛ' : 'ВЫКЛ'}</span></div>
+      <div>Температура: <span class="val">${s.current_temp ?? '--'}°C / ${s.target_temp ?? '--'}°C</span></div>
+      <div>Статус: <span class="val">${s.status ?? '--'}</span></div>
+    `;
+    controlsHtml = `
+      <div class="ctrl-row">
+        <button class="primary" onclick="sendCommand('${d.id}','turn_on')">Вскипятить</button>
+        <button onclick="sendCommand('${d.id}','turn_off')">Стоп</button>
+      </div>
+      <div class="ctrl-row">
+        <span style="color:var(--text-dim);font-size:12px">Цель °C:</span>
+        <input type="number" id="kt-${d.id}" value="${s.target_temp ?? 100}" min="40" max="100" style="width:64px"/>
+        <button onclick="setKettleTemp('${d.id}')">Установить</button>
+      </div>
+      <div class="ctrl-row">
+        <button class="danger" onclick="simulateOffline('${d.id}', true)">Симул. offline</button>
+        <button onclick="simulateOffline('${d.id}', false)">Вернуть онлайн</button>
+      </div>
+    `;
+  } else if (d.type === 'lamp') {
+    const brightness = s.brightness ?? 100;
+    stateHtml = `
+      <div>Питание: <span class="val">${s.power ? 'ВКЛ' : 'ВЫКЛ'}</span></div>
+      <div>Яркость: <span class="val">${brightness}%</span></div>
+      <div>Мигание: <span class="val">${s.blink ? 'активно' : 'нет'}</span></div>
+    `;
+    controlsHtml = `
+      <div class="ctrl-row">
+        <button class="primary" onclick="sendCommand('${d.id}','turn_on')">Вкл</button>
+        <button onclick="sendCommand('${d.id}','turn_off')">Выкл</button>
+        <button onclick="sendCommand('${d.id}','blink')">Мигать</button>
+      </div>
+      <div class="ctrl-row">
+        <span style="color:var(--text-dim);font-size:12px">Яркость:</span>
+        <input type="range" min="0" max="100" value="${brightness}"
+          oninput="this.nextElementSibling.textContent=this.value+'%'"
+          onchange="sendCommand('${d.id}','set_brightness',{value:+this.value})"/>
+        <span style="min-width:32px;font-size:12px">${brightness}%</span>
+      </div>
+      <div class="ctrl-row">
+        <button class="danger" onclick="simulateOffline('${d.id}', true)">Симул. offline</button>
+        <button onclick="simulateOffline('${d.id}', false)">Вернуть онлайн</button>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="device-card ${statusClass} ${blinkClass}" id="card-${d.id}">
+      <div class="device-header">
+        <span class="device-icon">${icon}</span>
+        <div>
+          <div class="device-name">${d.name}</div>
+          <div class="device-type">${d.type} · ${d.adapter}</div>
+        </div>
+        <div class="status-dot ${isOnline ? 'online' : 'offline'}"></div>
+      </div>
+      <div class="device-state">${stateHtml}</div>
+      <div class="device-controls">${controlsHtml}</div>
+      <div class="offline-badge">Устройство недоступно</div>
+    </div>
+  `;
+}
+
+function setKettleTemp(deviceId) {
+  const input = document.getElementById('kt-' + deviceId);
+  const val = parseInt(input.value);
+  if (val >= 40 && val <= 100) {
+    sendCommand(deviceId, 'set_temperature', { value: val });
+  } else {
+    alert('Температура должна быть от 40 до 100°C');
+  }
+}
+
+async function simulateOffline(deviceId, offline) {
+  try {
+    await apiFetch(`/devices/${deviceId}/simulate_offline?offline=${offline}`, { method: 'POST' });
+    await loadDevices();
+  } catch (e) {
+    alert('Ошибка: ' + e.message);
+  }
+}
+
+// ---- Рендер правил ----
+function renderRules() {
+  const list = document.getElementById('rules-list');
+  if (!state.rules.length) {
+    list.innerHTML = '<div style="color:var(--text-dim);padding:12px">Нет правил</div>';
+    return;
+  }
+  list.innerHTML = state.rules.map(r => `
+    <div class="rule-card" id="rule-${r.id}">
+      <div class="rule-enabled ${r.enabled ? '' : 'disabled'}"></div>
+      <div>
+        <div class="rule-name">${r.name}</div>
+        <div class="rule-desc">
+          Если <b>${r.trigger.event_type}</b> →
+          команда <b>${r.action.command}</b>
+        </div>
+      </div>
+      <div class="rule-fired" id="fired-${r.id}">⚡ сработало</div>
+    </div>
+  `).join('');
+}
+
+// ---- Журнал событий ----
+function renderLog() {
+  const body = document.getElementById('event-log-body');
+  const empty = document.getElementById('log-empty');
+  const count = document.getElementById('ev-count');
+
+  count.textContent = state.events.length + ' событий';
+
+  if (!state.events.length) {
+    if (!empty) {
+      body.innerHTML = '<div id="log-empty">Нет событий</div>';
+    }
+    return;
+  }
+
+  // Рендерим в обратном порядке (новые сверху)
+  const reversed = [...state.events].reverse();
+  body.innerHTML = reversed.map(e => renderEventItem(e)).join('');
+}
+
+function renderEventItem(e) {
+  const time = new Date(e.ts).toLocaleTimeString('ru', { hour12: false });
+  const payloadStr = Object.keys(e.payload || {}).length
+    ? JSON.stringify(e.payload).slice(0, 80)
+    : '';
+  const typeClass = e.type.includes('error') ? 'error'
+    : e.type === 'rule_fired' ? 'rule_fired'
+    : e.type === 'kettle.boiled' ? 'kettle.boiled'
+    : '';
+
+  return `
+    <div class="event-item">
+      <span class="ev-time">${time}</span>
+      <span class="ev-source ${e.source}">${e.source}</span>
+      <span class="ev-type ${typeClass}">${e.type}</span>
+      <span class="ev-payload">${payloadStr}</span>
+    </div>
+  `;
+}
+
+function clearLog() {
+  state.events = [];
+  renderLog();
+}
+
+function addEvent(e) {
+  state.events.push(e);
+  if (state.events.length > state.maxEvents) {
+    state.events = state.events.slice(-state.maxEvents);
+  }
+
+  // Обновляем счётчик и добавляем строку в начало
+  document.getElementById('ev-count').textContent = state.events.length + ' событий';
+  const body = document.getElementById('event-log-body');
+  const empty = document.getElementById('log-empty');
+  if (empty) empty.remove();
+
+  const div = document.createElement('div');
+  div.innerHTML = renderEventItem(e);
+  body.insertBefore(div.firstElementChild, body.firstChild);
+}
+
+// ---- SSE-подключение ----
+function connectSSE() {
+  const badge = document.getElementById('conn-badge');
+  const es = new EventSource('/api/v1/events/stream');
+
+  es.onopen = () => {
+    badge.textContent = 'SSE: подключено';
+    badge.className = 'ok';
+  };
+
+  es.onmessage = (e) => {
+    try {
+      const event = JSON.parse(e.data);
+      if (event.type === 'connected') return;
+
+      // Добавляем в журнал
+      addEvent(event);
+
+      // Обновляем состояние устройств при изменении
+      if (event.device_id && state.devices[event.device_id]) {
+        // Перезагружаем устройство при изменении состояния
+        if (['command_sent', 'state_changed', 'kettle.boiled', 'error'].includes(event.type)) {
+          refreshDevice(event.device_id);
+        }
+      }
+
+      // Подсвечиваем сработавшее правило
+      if (event.type === 'rule_fired' && event.payload?.rule_id) {
+        const firedEl = document.getElementById('fired-' + event.payload.rule_id);
+        if (firedEl) {
+          firedEl.classList.add('show');
+          setTimeout(() => firedEl.classList.remove('show'), 4000);
+        }
+      }
+    } catch (err) {
+      console.error('Ошибка SSE', err);
+    }
+  };
+
+  es.onerror = () => {
+    badge.textContent = 'SSE: переподключение...';
+    badge.className = 'err';
+    setTimeout(connectSSE, 3000);
+    es.close();
+  };
+}
+
+async function refreshDevice(deviceId) {
+  try {
+    const d = await apiFetch('/devices/' + deviceId);
+    state.devices[deviceId] = d;
+    renderDevices();
+  } catch (e) {
+    console.error('Ошибка обновления устройства', e);
+  }
+}
+
+// ---- Инициализация ----
+(async () => {
+  await Promise.all([loadDevices(), loadRules(), loadEvents()]);
+  connectSSE();
+})();
+</script>
+</body>
+</html>

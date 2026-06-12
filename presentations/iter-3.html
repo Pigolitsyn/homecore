@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>HomeCore — Итерация 3</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #1a1d27; }
+  *, *::before, *::after { box-sizing: border-box; }
+
+  .slide {
+    width: 1280px;
+    height: 720px;
+    background: #1a1d27;
+    color: #e8eaf0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .slide::before {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, #4fc3f7 0%, #0288d1 100%);
+    flex-shrink: 0;
+  }
+  .slide-inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 44px 72px 38px;
+    overflow: hidden;
+  }
+
+  .slide.title-slide .slide-inner {
+    justify-content: center;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .slide.title-slide .discipline {
+    font-size: 18px;
+    color: #78909c;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .slide.title-slide .project-name {
+    font-size: 88px;
+    font-weight: 800;
+    color: #4fc3f7;
+    line-height: 1;
+    margin: 0;
+  }
+  .slide.title-slide .iter-name {
+    font-size: 32px;
+    font-weight: 400;
+    color: #e8eaf0;
+    margin: 10px 0 0;
+  }
+  .slide.title-slide .iter-badge {
+    display: inline-block;
+    background: #4fc3f7;
+    color: #1a1d27;
+    font-size: 20px;
+    font-weight: 700;
+    padding: 6px 20px;
+    border-radius: 4px;
+  }
+
+  .slide-title {
+    font-size: 38px;
+    font-weight: 700;
+    color: #4fc3f7;
+    margin: 0 0 22px;
+    flex-shrink: 0;
+    border-bottom: 2px solid #263040;
+    padding-bottom: 12px;
+    line-height: 1.2;
+  }
+  .slide-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  ul, ol { margin: 0 0 10px; padding-left: 22px; }
+  li { font-size: 21px; line-height: 1.5; color: #e8eaf0; margin-bottom: 5px; }
+  li strong, b { color: #4fc3f7; }
+  p { font-size: 21px; line-height: 1.5; margin: 0 0 12px; }
+
+  .label {
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #4fc3f7;
+    margin: 0 0 8px;
+  }
+
+  table { border-collapse: collapse; width: 100%; }
+  th {
+    background: #263040;
+    color: #4fc3f7;
+    text-align: left;
+    padding: 8px 13px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  td {
+    padding: 7px 13px;
+    border-bottom: 1px solid #263040;
+    color: #e8eaf0;
+    vertical-align: top;
+    font-size: 17px;
+  }
+  tr:nth-child(even) td { background: #1e2233; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; flex: 1; }
+
+  .highlight-box {
+    background: #1e2b3a;
+    border-left: 4px solid #4fc3f7;
+    border-radius: 4px;
+    padding: 14px 20px;
+    margin-bottom: 12px;
+  }
+  .highlight-box p { font-size: 20px; margin: 0; }
+
+  .footer {
+    position: absolute;
+    bottom: 15px;
+    right: 48px;
+    font-size: 15px;
+    color: #455a64;
+  }
+
+  .tag {
+    display: inline-block;
+    background: #263040;
+    color: #4fc3f7;
+    border-radius: 4px;
+    padding: 1px 9px;
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 3px 3px 0;
+  }
+
+  .tag-green {
+    display: inline-block;
+    background: #1b3a2a;
+    color: #66bb6a;
+    border-radius: 4px;
+    padding: 1px 9px;
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 3px 3px 0;
+  }
+
+  .us-card {
+    background: #1e2233;
+    border-left: 3px solid #4fc3f7;
+    border-radius: 4px;
+    padding: 10px 15px;
+    margin-bottom: 10px;
+    font-size: 18px;
+  }
+  .us-as { color: #78909c; font-size: 15px; margin-bottom: 3px; }
+
+  code {
+    font-family: 'Consolas', 'Monaco', monospace;
+    background: #263040;
+    color: #80cbc4;
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-size: 0.92em;
+  }
+
+  .endpoint-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid #263040;
+    font-size: 18px;
+  }
+  .method {
+    font-weight: 700;
+    font-size: 15px;
+    width: 60px;
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: 3px;
+    text-align: center;
+  }
+  .method.get { background: #1b3a2a; color: #66bb6a; }
+  .method.post { background: #1e3050; color: #4fc3f7; }
+  .method.put { background: #3a2e10; color: #ffa726; }
+  .method.delete { background: #3a1a1a; color: #ef5350; }
+  .ep-path { color: #80cbc4; font-family: monospace; font-size: 17px; }
+  .ep-desc { color: #90a4ae; font-size: 16px; }
+</style>
+</head>
+<body>
+
+<!-- СЛАЙД 1: ТИТУЛЬНЫЙ -->
+<section class="slide title-slide">
+  <div class="slide-inner">
+    <div class="discipline">Технологии проектирования ИС и ИТ</div>
+    <span class="iter-badge">Итерация 3</span>
+    <h1 class="project-name">HomeCore</h1>
+    <div class="iter-name">Требования, пользовательские истории, OpenAPI, MVP-питч</div>
+  </div>
+</section>
+
+<!-- СЛАЙД 2: ПЛАН ИТЕРАЦИИ -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">План итерации 3 — что планировали</h2>
+    <div class="slide-content">
+      <ul>
+        <li>Детализировать <strong>бизнес-требования BG-1..BG-4</strong> с критериями приёмки</li>
+        <li>Написать <strong>пользовательские истории</strong> для всех функциональных требований (FR-1..FR-8)</li>
+        <li>Зафиксировать <strong>полный список FR / NFR / CON</strong> как контракт для разработки</li>
+        <li>Создать <strong>OpenAPI-набросок</strong>: ключевые эндпоинты REST API хаба</li>
+        <li>Сформулировать <strong>MVP-питч</strong>: elevator pitch и Definition of Done (10 критериев)</li>
+        <li>Составить <strong>дорожную карту</strong> после MVP (v1.1, v1.2, v2.0)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 3</div>
+</section>
+
+<!-- СЛАЙД 3: БИЗНЕС-ТРЕБОВАНИЯ -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">Бизнес-требования BG-1..BG-4</h2>
+    <div class="slide-content">
+      <table>
+        <tr><th>ID</th><th>Цель</th><th>Критерий приёмки</th></tr>
+        <tr>
+          <td><span class="tag">BG-1</span></td>
+          <td>MVP хаба, ≥ 2 типа устройств, за семестр</td>
+          <td>Чайник (BLE R4S) + MQTT-лампа управляются через web-панель</td>
+        </tr>
+        <tr>
+          <td><span class="tag">BG-2</span></td>
+          <td>Отклик «нажал → сработало» ≤ 500 мс (LAN)</td>
+          <td>Медиана 50 попыток MQTT-команды ≤ 500 мс на RPi в LAN</td>
+        </tr>
+        <tr>
+          <td><span class="tag">BG-3</span></td>
+          <td>Установка хаба непрофессионалом ≤ 15 мин</td>
+          <td>Пользователь без опыта Linux устанавливает по README за ≤ 15 мин</td>
+        </tr>
+        <tr>
+          <td><span class="tag">BG-4</span></td>
+          <td>Автоматизации работают без интернета (100% MVP)</td>
+          <td>Wireshark: ноль внешних DNS/HTTP при заблокированном WAN; правила работают</td>
+        </tr>
+      </table>
+      <div class="two-col" style="margin-top:16px;gap:28px;">
+        <div>
+          <div class="label">Ограничения (CON)</div>
+          <ul>
+            <li><span class="tag">CON-1</span> Платформа: Linux (Raspberry Pi class)</li>
+            <li><span class="tag">CON-2</span> Один хаб = одна квартира</li>
+            <li><span class="tag">CON-3</span> Бюджет: open source стек</li>
+          </ul>
+        </div>
+        <div>
+          <div class="label">Нефункциональные (ключевые)</div>
+          <ul>
+            <li><span class="tag">NFR-1</span> Команда → исполнение ≤ 500 мс</li>
+            <li><span class="tag">NFR-2</span> Работа без интернета; рестарт ≤ 30 с</li>
+            <li><span class="tag">NFR-3</span> Новый адаптер без изменения ядра</li>
+            <li><span class="tag">NFR-4</span> Bearer-токен; только LAN</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 3</div>
+</section>
+
+<!-- СЛАЙД 4: ПОЛЬЗОВАТЕЛЬСКИЕ ИСТОРИИ -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">Пользовательские истории (User Stories)</h2>
+    <div class="slide-content">
+      <div class="two-col">
+        <div>
+          <div class="us-card">
+            <div class="us-as">ST-1 (Алексей) · FR-1</div>
+            Как житель квартиры, я хочу добавить чайник в хаб, чтобы управлять им из браузера.
+          </div>
+          <div class="us-card">
+            <div class="us-as">ST-1 · FR-2, FR-6</div>
+            Как пользователь, я хочу включить лампу одной кнопкой в web-панели, чтобы не открывать приложение производителя.
+          </div>
+          <div class="us-card">
+            <div class="us-as">ST-1 · FR-4, FR-5</div>
+            Как пользователь, я хочу создать правило «чайник вскипел → лампа мигает», чтобы система сработала автоматически без интернета.
+          </div>
+          <div class="us-card">
+            <div class="us-as">ST-3 (Ольга) · FR-7</div>
+            Как арендодатель, я хочу видеть журнал событий, чтобы знать, кто и когда управлял устройствами.
+          </div>
+        </div>
+        <div>
+          <div class="us-card">
+            <div class="us-as">ST-2 (Дмитрий) · FR-8</div>
+            Как разработчик-энтузиаст, я хочу Swagger UI по <code>/docs</code>, чтобы изучить API и подключить ESP32 без лишних усилий.
+          </div>
+          <div class="us-card">
+            <div class="us-as">ST-2 · NFR-3, CNT-4</div>
+            Как гик, я хочу написать адаптер для своего устройства как Python-плагин, не меняя ядро хаба.
+          </div>
+          <div class="us-card">
+            <div class="us-as">ST-4 (Игорь) · FR-1, FR-3</div>
+            Как производитель устройств, я хочу зарегистрировать своё устройство через POST /devices, чтобы интеграция заняла часы, не дни.
+          </div>
+          <div class="us-card">
+            <div class="us-as">ST-1 · NFR-5, BG-3</div>
+            Как пользователь, я хочу установить хаб за ≤ 15 минут по README без помощи специалиста.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 3</div>
+</section>
+
+<!-- СЛАЙД 5: OPENAPI НАБРОСОК -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">OpenAPI-набросок: ключевые эндпоинты REST API</h2>
+    <div class="slide-content">
+      <div class="two-col">
+        <div>
+          <div class="label">Устройства / Device</div>
+          <div class="endpoint-row">
+            <span class="method get">GET</span>
+            <span class="ep-path">/devices</span>
+            <span class="ep-desc">Список всех устройств (FR-3, FR-6)</span>
+          </div>
+          <div class="endpoint-row">
+            <span class="method post">POST</span>
+            <span class="ep-path">/devices</span>
+            <span class="ep-desc">Зарегистрировать устройство (FR-1)</span>
+          </div>
+          <div class="endpoint-row">
+            <span class="method get">GET</span>
+            <span class="ep-path">/devices/{id}</span>
+            <span class="ep-desc">Состояние одного устройства (FR-3)</span>
+          </div>
+          <div class="endpoint-row">
+            <span class="method post">POST</span>
+            <span class="ep-path">/devices/{id}/commands</span>
+            <span class="ep-desc">Отправить команду (FR-2)</span>
+          </div>
+          <div class="label" style="margin-top:16px;">Правила / Rules</div>
+          <div class="endpoint-row">
+            <span class="method get">GET</span>
+            <span class="ep-path">/rules</span>
+            <span class="ep-desc">Список правил автоматизации (FR-4)</span>
+          </div>
+          <div class="endpoint-row">
+            <span class="method post">POST</span>
+            <span class="ep-path">/rules</span>
+            <span class="ep-desc">Создать правило (FR-4)</span>
+          </div>
+          <div class="endpoint-row">
+            <span class="method put">PUT</span>
+            <span class="ep-path">/rules/{id}/toggle</span>
+            <span class="ep-desc">Включить / отключить правило</span>
+          </div>
+        </div>
+        <div>
+          <div class="label">События / Events</div>
+          <div class="endpoint-row">
+            <span class="method get">GET</span>
+            <span class="ep-path">/events</span>
+            <span class="ep-desc">Журнал событий (FR-7), последние 500</span>
+          </div>
+          <div class="label" style="margin-top:14px;">Безопасность</div>
+          <div class="highlight-box">
+            <p style="font-size:17px;">Все эндпоинты: <code>Authorization: Bearer &lt;token&gt;</code><br>
+            Без токена → <code>401 Unauthorized</code> (NFR-4)<br>
+            API доступен только из LAN</p>
+          </div>
+          <div class="label" style="margin-top:14px;">Пример команды</div>
+          <div style="background:#0d1117;border-radius:6px;padding:12px 16px;font-family:monospace;font-size:15px;color:#80cbc4;line-height:1.7;">
+            POST /devices/kettle-01/commands<br>
+            {<br>
+            &nbsp;&nbsp;"command": "set_temperature",<br>
+            &nbsp;&nbsp;"params": {"value": 80}<br>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 3</div>
+</section>
+
+<!-- СЛАЙД 6: MVP ПИТЧ И DEFINITION OF DONE -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">MVP: питч и Definition of Done</h2>
+    <div class="slide-content">
+      <div class="highlight-box" style="margin-bottom:18px;">
+        <p style="font-size:19px;font-style:italic;color:#b0bec5;">"Вы замечали, что умный дом тупеет ровно когда пропадает интернет? HomeCore работает только в вашей квартире: никаких облаков, никаких утечек. Установка — 15 минут, один скрипт. MVP уже управляет чайником и лампой — и продолжает это делать, даже если провайдер лёг."</p>
+      </div>
+      <div class="two-col">
+        <div>
+          <div class="label">Definition of Done (10 критериев)</div>
+          <ol style="padding-left:20px;">
+            <li style="font-size:17px;margin-bottom:4px;">Запуск на RPi 3/4 (Raspberry Pi OS Lite) по README</li>
+            <li style="font-size:17px;margin-bottom:4px;">Установка ≤ 15 минут без опыта Linux (BG-3)</li>
+            <li style="font-size:17px;margin-bottom:4px;">Чайник Redmond SkyKettle включается/выключается через web (BG-1)</li>
+            <li style="font-size:17px;margin-bottom:4px;">MQTT-лампа меняет яркость по команде (BG-1)</li>
+            <li style="font-size:17px;margin-bottom:4px;">Медианная задержка MQTT-команды ≤ 500 мс (BG-2)</li>
+          </ol>
+        </div>
+        <div>
+          <ol start="6" style="padding-left:20px;">
+            <li style="font-size:17px;margin-bottom:4px;">Правило «чайник вскипел → лампа мигает» работает (BG-4)</li>
+            <li style="font-size:17px;margin-bottom:4px;">При заблокированном WAN правила работают, Wireshark ноль (BG-4)</li>
+            <li style="font-size:17px;margin-bottom:4px;">Swagger UI по /docs, 401 без токена (FR-8, NFR-4)</li>
+            <li style="font-size:17px;margin-bottom:4px;">Журнал записывает вкл. чайника, срабатывание правила (FR-7)</li>
+            <li style="font-size:17px;margin-bottom:4px;">Код открыт на Git под MIT/Apache 2.0 (CON-3)</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 3</div>
+</section>
+
+<!-- СЛАЙД 7: ЧТО НЕ СДЕЛАЛИ -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">Что не сделали и почему</h2>
+    <div class="slide-content">
+      <ul>
+        <li>
+          <strong>Не реализован прототип кода</strong><br>
+          <span style="font-size:20px;color:#90a4ae;">Итерация 3 закрывает требования и проектирование; разработка прототипа запланирована на следующую итерацию после фиксации всех требований</span>
+        </li>
+        <li style="margin-top:13px;">
+          <strong>OpenAPI описан как набросок, а не полная спецификация</strong><br>
+          <span style="font-size:20px;color:#90a4ae;">Полные схемы запросов/ответов (JSON Schema), коды ошибок, примеры — будут доработаны при реализации FastAPI-ядра (CNT-2)</span>
+        </li>
+        <li style="margin-top:13px;">
+          <strong>Не проведено ревью требований с пользователями</strong><br>
+          <span style="font-size:20px;color:#90a4ae;">Требования формулировались на основе персонажей, а не реальных интервью — это известный риск, зафиксированный в ограничениях</span>
+        </li>
+        <li style="margin-top:13px;">
+          <strong>Telegram-интеграция (ES-4) намеренно за MVP</strong><br>
+          <span style="font-size:20px;color:#90a4ae;">Требует интернета, противоречит BG-4; отложена в дорожную карту v1.2</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 3</div>
+</section>
+
+<!-- СЛАЙД 8: ЧЕМУ НАУЧИЛИСЬ -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">Чему научились</h2>
+    <div class="slide-content">
+      <div class="two-col">
+        <div>
+          <div class="label">Методы</div>
+          <ul>
+            <li><strong>Формулирование User Stories</strong> (As / I want / So that)</li>
+            <li><strong>Разделение FR / NFR / CON</strong> — чёткие границы типов требований</li>
+            <li><strong>Definition of Done</strong> — критерии готовности MVP</li>
+            <li><strong>MVP-питч</strong> (Elevator pitch) — ценность за 30 секунд</li>
+            <li><strong>Дорожная карта</strong> (roadmap) — приоритизация будущих возможностей</li>
+          </ul>
+        </div>
+        <div>
+          <div class="label">Инструменты</div>
+          <ul>
+            <li><strong>OpenAPI 3.0</strong> — стандарт описания REST API</li>
+            <li><strong>Swagger UI</strong> — интерактивная документация</li>
+            <li><strong>Трассировка BG → FR → User Story</strong></li>
+          </ul>
+          <div class="label" style="margin-top:16px;">Главный вывод</div>
+          <p style="font-size:18px;color:#e8eaf0;">Хорошо сформулированные требования — это <strong>контракт</strong>: они устраняют неоднозначность при разработке и позволяют объективно проверить готовность MVP через DoD</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 3</div>
+</section>
+
+<!-- СЛАЙД 9: ДАЛЬНЕЙШИЕ ШАГИ -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">Дальнейшие шаги — разработка прототипа</h2>
+    <div class="slide-content">
+      <div class="two-col">
+        <div>
+          <div class="label">Ближайшая цель</div>
+          <ul>
+            <li><strong>CNT-2 API-ядро (FastAPI)</strong>: базовые эндпоинты CRUD устройств</li>
+            <li><strong>CNT-4 MQTT-адаптер</strong>: подключение умной лампы / ESP32-симулятора</li>
+            <li><strong>CNT-5 Хранилище</strong>: SQLite, миграции через Alembic</li>
+            <li><strong>CNT-1 Web-панель</strong>: минимальный SPA список устройств + кнопки</li>
+            <li>Проверка DoD-критериев 3–5 (устройства + задержка)</li>
+          </ul>
+        </div>
+        <div>
+          <div class="label">Дорожная карта</div>
+          <table>
+            <tr><th>Версия</th><th>Фокус</th></tr>
+            <tr><td><span class="tag-green">v1.0 MVP</span></td><td>BLE + MQTT, правила IF→THEN, web-панель, DoD ×10</td></tr>
+            <tr><td><span class="tag">v1.1</span></td><td>Cron-триггеры; Zigbee-адаптер</td></tr>
+            <tr><td><span class="tag">v1.2</span></td><td>Telegram-бот (ES-4, опц.)</td></tr>
+            <tr><td><span class="tag">v2.0</span></td><td>Мобильное PWA; RBAC (владелец / гость)</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="highlight-box" style="margin-top:20px;">
+        <p>Требования зафиксированы. Следующий шаг — <strong>работающий код</strong>: FR-1..FR-8 покрыты прототипом, все 10 DoD-критериев проверены на реальном Raspberry Pi.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 3</div>
+</section>
+
+</body>
+</html>

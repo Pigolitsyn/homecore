@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>HomeCore — Итерация 2</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #1a1d27; }
+  *, *::before, *::after { box-sizing: border-box; }
+
+  .slide {
+    width: 1280px;
+    height: 720px;
+    background: #1a1d27;
+    color: #e8eaf0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .slide::before {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, #4fc3f7 0%, #0288d1 100%);
+    flex-shrink: 0;
+  }
+  .slide-inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 44px 72px 38px;
+    overflow: hidden;
+  }
+
+  .slide.title-slide .slide-inner {
+    justify-content: center;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .slide.title-slide .discipline {
+    font-size: 18px;
+    color: #78909c;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .slide.title-slide .project-name {
+    font-size: 88px;
+    font-weight: 800;
+    color: #4fc3f7;
+    line-height: 1;
+    margin: 0;
+  }
+  .slide.title-slide .iter-name {
+    font-size: 34px;
+    font-weight: 400;
+    color: #e8eaf0;
+    margin: 10px 0 0;
+  }
+  .slide.title-slide .iter-badge {
+    display: inline-block;
+    background: #4fc3f7;
+    color: #1a1d27;
+    font-size: 20px;
+    font-weight: 700;
+    padding: 6px 20px;
+    border-radius: 4px;
+  }
+
+  .slide-title {
+    font-size: 38px;
+    font-weight: 700;
+    color: #4fc3f7;
+    margin: 0 0 24px;
+    flex-shrink: 0;
+    border-bottom: 2px solid #263040;
+    padding-bottom: 12px;
+    line-height: 1.2;
+  }
+  .slide-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  ul, ol { margin: 0 0 10px; padding-left: 24px; }
+  li { font-size: 22px; line-height: 1.55; color: #e8eaf0; margin-bottom: 5px; }
+  li strong, b { color: #4fc3f7; }
+  p { font-size: 22px; line-height: 1.5; margin: 0 0 12px; }
+
+  .label {
+    font-size: 17px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #4fc3f7;
+    margin: 0 0 8px;
+  }
+
+  table { border-collapse: collapse; width: 100%; }
+  th {
+    background: #263040;
+    color: #4fc3f7;
+    text-align: left;
+    padding: 9px 14px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  td {
+    padding: 8px 14px;
+    border-bottom: 1px solid #263040;
+    color: #e8eaf0;
+    vertical-align: top;
+    font-size: 18px;
+  }
+  tr:nth-child(even) td { background: #1e2233; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; flex: 1; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; flex: 1; }
+
+  .highlight-box {
+    background: #1e2b3a;
+    border-left: 4px solid #4fc3f7;
+    border-radius: 4px;
+    padding: 14px 20px;
+    margin-bottom: 12px;
+  }
+  .highlight-box p { font-size: 20px; margin: 0; }
+
+  .footer {
+    position: absolute;
+    bottom: 16px;
+    right: 48px;
+    font-size: 15px;
+    color: #455a64;
+  }
+
+  .tag {
+    display: inline-block;
+    background: #263040;
+    color: #4fc3f7;
+    border-radius: 4px;
+    padding: 1px 9px;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 4px 4px 0;
+  }
+
+  .persona-card {
+    background: #1e2233;
+    border-top: 3px solid #4fc3f7;
+    border-radius: 6px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .persona-name { font-size: 22px; font-weight: 700; color: #4fc3f7; }
+  .persona-role { font-size: 16px; color: #78909c; }
+  .persona-needs { font-size: 18px; color: #e8eaf0; }
+
+  .check { color: #4fc3f7; font-weight: 700; }
+  .cross { color: #ef5350; font-weight: 700; }
+  .partial { color: #ffa726; font-weight: 700; }
+
+  .event-item {
+    background: #1e2233;
+    border-left: 3px solid #4fc3f7;
+    border-radius: 3px;
+    padding: 8px 14px;
+    margin-bottom: 8px;
+    font-size: 19px;
+  }
+  .event-item.orange { border-left-color: #ffa726; }
+  .event-item.command { border-left-color: #66bb6a; }
+</style>
+</head>
+<body>
+
+<!-- СЛАЙД 1: ТИТУЛЬНЫЙ -->
+<section class="slide title-slide">
+  <div class="slide-inner">
+    <div class="discipline">Технологии проектирования ИС и ИТ</div>
+    <span class="iter-badge">Итерация 2</span>
+    <h1 class="project-name">HomeCore</h1>
+    <div class="iter-name">Анализ: конкуренты, стейкхолдеры, домен, контекстная диаграмма</div>
+  </div>
+</section>
+
+<!-- СЛАЙД 2: ПЛАН ИТЕРАЦИИ -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">План итерации 2 — что планировали</h2>
+    <div class="slide-content">
+      <ul>
+        <li>Провести <strong>конкурентный анализ</strong> трёх решений: Home Assistant, Яндекс Умный дом, Tuya Smart</li>
+        <li>Разработать <strong>стейкхолдеров-персонажей</strong> (Personas) с потребностями (ST-1..ST-4)</li>
+        <li>Построить <strong>Customer Journey Map</strong> для ключевого персонажа</li>
+        <li>Провести <strong>Event Storming</strong> домена умного дома: события, агрегаты, границы</li>
+        <li>Нарисовать <strong>контекстную диаграмму</strong>: внешние системы ES-1..ES-4 и потоки данных</li>
+        <li>Сопоставить потребности стейкхолдеров с функциональными требованиями (FR-1..FR-8)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 2</div>
+</section>
+
+<!-- СЛАЙД 3: КОНКУРЕНТНЫЙ АНАЛИЗ -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">Конкурентный анализ: Home Assistant / Яндекс / Tuya</h2>
+    <div class="slide-content">
+      <table>
+        <tr>
+          <th>Критерий</th>
+          <th>Home Assistant</th>
+          <th>Яндекс Умный дом</th>
+          <th>Tuya Smart</th>
+          <th>HomeCore</th>
+        </tr>
+        <tr>
+          <td>Офлайн-работа</td>
+          <td><span class="check">✓</span> основной режим</td>
+          <td><span class="cross">✗</span> нет</td>
+          <td><span class="partial">~</span> частично</td>
+          <td><strong><span class="check">✓</span> 100% сценариев</strong></td>
+        </tr>
+        <tr>
+          <td>Данные локально</td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">✗</span> облако Яндекса</td>
+          <td><span class="cross">✗</span> облако Tuya (Китай)</td>
+          <td><strong><span class="check">✓</span> SQLite на хабе</strong></td>
+        </tr>
+        <tr>
+          <td>Открытый API</td>
+          <td><span class="check">✓</span> REST/WebSocket</td>
+          <td><span class="cross">✗</span> сертификация</td>
+          <td><span class="partial">~</span> платный Dev API</td>
+          <td><strong><span class="check">✓</span> REST + MQTT</strong></td>
+        </tr>
+        <tr>
+          <td>Лёгкий стек (без Docker)</td>
+          <td><span class="cross">✗</span> Docker / HA OS</td>
+          <td>— (облако)</td>
+          <td>— (облако)</td>
+          <td><strong><span class="check">✓</span> нативный Python</strong></td>
+        </tr>
+        <tr>
+          <td>Порог входа</td>
+          <td>Высокий</td>
+          <td>Низкий</td>
+          <td>Низкий</td>
+          <td><strong>Средний</strong></td>
+        </tr>
+      </table>
+      <div class="highlight-box" style="margin-top:16px;">
+        <p>HomeCore занимает нишу: <strong>офлайн + privacy-first + лёгкий стек + открытый API для самодельных устройств</strong> — в совокупности не закрытую ни одним конкурентом</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 2</div>
+</section>
+
+<!-- СЛАЙД 4: СТЕЙКХОЛДЕРЫ-ПЕРСОНАЖИ -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">Стейкхолдеры: персонажи и ключевые потребности</h2>
+    <div class="slide-content">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;flex:1;">
+        <div class="persona-card">
+          <div class="persona-name">Алексей, 34 — ST-1</div>
+          <div class="persona-role">Менеджер, основной пользователь</div>
+          <div class="persona-needs">
+            Управление одним кликом · работа без интернета · установка ≤ 15 мин без специалиста
+          </div>
+          <div style="margin-top:6px;font-size:16px;color:#78909c;">NEED-1.1 .. 1.6 → FR-2, FR-6, NFR-2, NFR-5</div>
+        </div>
+        <div class="persona-card">
+          <div class="persona-name">Дмитрий, 27 — ST-2</div>
+          <div class="persona-role">Backend-разработчик, гик-энтузиаст</div>
+          <div class="persona-needs">
+            Открытый REST API (Swagger) · MQTT для ESP32 · адаптер-плагин без изменения ядра
+          </div>
+          <div style="margin-top:6px;font-size:16px;color:#78909c;">NEED-2.1 .. 2.6 → FR-8, NFR-3, CNT-4</div>
+        </div>
+        <div class="persona-card">
+          <div class="persona-name">Ольга Николаевна, 52 — ST-3</div>
+          <div class="persona-role">Арендодатель, владелец жилья</div>
+          <div class="persona-needs">
+            Данные только локально · журнал событий · токен-доступ сменяемый при выезде арендатора
+          </div>
+          <div style="margin-top:6px;font-size:16px;color:#78909c;">NEED-3.1 .. 3.5 → NFR-4, FR-7</div>
+        </div>
+        <div class="persona-card">
+          <div class="persona-name">Игорь, 41 — ST-4</div>
+          <div class="persona-role">CTO малого IoT-производителя</div>
+          <div class="persona-needs">
+            Открытый MQTT/REST протокол · простая регистрация устройства · симулятор для тестирования
+          </div>
+          <div style="margin-top:6px;font-size:16px;color:#78909c;">NEED-4.1 .. 4.5 → FR-1, FR-8, CNT-4</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 2</div>
+</section>
+
+<!-- СЛАЙД 5: EVENT STORMING -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">Event Storming домена умного дома</h2>
+    <div class="slide-content">
+      <div class="two-col">
+        <div>
+          <div class="label">Доменные события (orange)</div>
+          <div class="event-item orange">DeviceRegistered — устройство добавлено</div>
+          <div class="event-item orange">CommandSent — команда отправлена устройству</div>
+          <div class="event-item orange">DeviceStateChanged — состояние изменилось</div>
+          <div class="event-item orange">RuleTriggered — правило сработало</div>
+          <div class="event-item orange">DeviceOffline — устройство недоступно</div>
+          <div class="event-item orange">EventLogged — событие записано в журнал</div>
+        </div>
+        <div>
+          <div class="label">Команды и агрегаты</div>
+          <div class="event-item command">RegisterDevice → Device (ENT-1)</div>
+          <div class="event-item command">SendCommand → Capability (ENT-2)</div>
+          <div class="event-item command">CreateRule → Rule + Trigger + Action (ENT-3..5)</div>
+          <div class="event-item command">EvaluateRules → RuleEngine (CNT-3)</div>
+          <div style="margin-top:16px;">
+            <div class="label">Ключевые сценарии</div>
+            <ul style="margin:0;padding-left:20px;">
+              <li style="font-size:18px;">SC-1: пользователь включает чайник через web</li>
+              <li style="font-size:18px;">SC-2: «чайник вскипел → лампа мигает» (автоматизация)</li>
+              <li style="font-size:18px;">SC-3: устройство недоступно — ошибка в журнал</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 2</div>
+</section>
+
+<!-- СЛАЙД 6: КОНТЕКСТНАЯ ДИАГРАММА -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">Контекстная диаграмма: внешние системы и потоки данных</h2>
+    <div class="slide-content">
+      <div class="two-col">
+        <div>
+          <table>
+            <tr><th>ID</th><th>Внешняя система</th><th>Протокол</th></tr>
+            <tr><td><span class="tag">ES-1</span></td><td>BLE-устройства (Redmond SkyKettle)</td><td>BLE 4.0, протокол R4S</td></tr>
+            <tr><td><span class="tag">ES-2</span></td><td>Wi-Fi/MQTT-устройства (лампа, ESP32)</td><td>MQTT 3.1.1</td></tr>
+            <tr><td><span class="tag">ES-3</span></td><td>Браузер пользователя (web-панель)</td><td>HTTP/REST</td></tr>
+            <tr><td><span class="tag">ES-4</span></td><td>Telegram Bot API (опц., вне MVP)</td><td>HTTPS (внешний)</td></tr>
+          </table>
+          <div class="highlight-box" style="margin-top:14px;">
+            <p style="font-size:18px;"><strong>ES-4</strong> единственная внешняя система, требующая интернета — намеренно вынесена за MVP</p>
+          </div>
+        </div>
+        <div>
+          <div class="label">Потоки данных (ключевые)</div>
+          <ul>
+            <li>ES-3 → CNT-2: HTTP-запросы на управление и настройку</li>
+            <li>CNT-2 → CNT-4 → ES-1: команды по BLE (R4S-протокол)</li>
+            <li>ES-2 → CNT-4: MQTT-телеметрия (publish)</li>
+            <li>CNT-4 → ES-2: MQTT-команды (subscribe)</li>
+            <li>CNT-3 ↔ CNT-2: события и команды внутри хаба</li>
+            <li>Все данные → CNT-5 (SQLite): хранение локально</li>
+          </ul>
+          <div style="margin-top:10px;font-size:18px;color:#78909c;">
+            Никакого трафика за пределы LAN кроме ES-4 (опционально)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 2</div>
+</section>
+
+<!-- СЛАЙД 7: ЧТО НЕ СДЕЛАЛИ -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">Что не сделали и почему</h2>
+    <div class="slide-content">
+      <ul>
+        <li>
+          <strong>Не опросили реальных пользователей для персонажей</strong><br>
+          <span style="font-size:20px;color:#90a4ae;">Персонажи построены по гипотезам. Живые интервью с потенциальными пользователями (жители квартир, энтузиасты IoT) не проводились — не хватило времени организовать опросы в рамках одной итерации</span>
+        </li>
+        <li style="margin-top:14px;">
+          <strong>Event Storming не проводился в группе</strong><br>
+          <span style="font-size:20px;color:#90a4ae;">Идеальный Event Storming — коллективная практика с несколькими участниками. Соло-проект ограничивает качество: «слепые зоны» в доменной модели возможны</span>
+        </li>
+        <li style="margin-top:14px;">
+          <strong>Не построена полноценная CJM с метриками</strong><br>
+          <span style="font-size:20px;color:#90a4ae;">CJM описаны качественно (mermaid-диаграммы), без количественных показателей NPS/CSAT на каждом этапе</span>
+        </li>
+        <li style="margin-top:14px;">
+          <strong>Telegram-интеграция (ES-4) отложена за рамки MVP</strong><br>
+          <span style="font-size:20px;color:#90a4ae;">Требует интернета, что противоречит офлайн-принципу; исключена намеренно, не из-за нехватки времени</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 2</div>
+</section>
+
+<!-- СЛАЙД 8: ЧЕМУ НАУЧИЛИСЬ -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">Чему научились</h2>
+    <div class="slide-content">
+      <div class="two-col">
+        <div>
+          <div class="label">Методы анализа</div>
+          <ul>
+            <li><strong>Конкурентный анализ</strong> — сравнительные таблицы, выявление ниши</li>
+            <li><strong>Personas (стейкхолдеры-персонажи)</strong> — жизненный контекст, потребности, ожидания</li>
+            <li><strong>Customer Journey Map (CJM)</strong> — путь пользователя по этапам</li>
+            <li><strong>Event Storming</strong> — доменные события, команды, агрегаты</li>
+          </ul>
+        </div>
+        <div>
+          <div class="label">Инструменты и знания</div>
+          <ul>
+            <li><strong>Mermaid</strong> — диаграммы прямо в Markdown</li>
+            <li><strong>C4 Model Context Diagram</strong> — отображение внешних систем</li>
+            <li><strong>Трассировка требований</strong>: NEED → FR → NFR</li>
+          </ul>
+          <div class="label" style="margin-top:14px;">Главный вывод</div>
+          <p style="font-size:19px;color:#e8eaf0;">Конкурентный анализ подтвердил: HomeCore заполняет реальную нишу — офлайн + privacy + лёгкий стек одновременно</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 2</div>
+</section>
+
+<!-- СЛАЙД 9: ДАЛЬНЕЙШИЕ ШАГИ -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">Дальнейшие шаги — Итерация 3</h2>
+    <div class="slide-content">
+      <ul>
+        <li><strong>Бизнес-требования BG-1..BG-4</strong> — детализированы с критериями приёмки</li>
+        <li><strong>Пользовательские истории</strong> (User Stories) для всех FR-1..FR-8</li>
+        <li><strong>Функциональные / нефункциональные требования / ограничения</strong> — финальный список FR/NFR/CON</li>
+        <li><strong>OpenAPI-набросок</strong>: ключевые эндпоинты REST API хаба</li>
+        <li><strong>MVP-питч</strong>: elevator pitch + Definition of Done + дорожная карта</li>
+      </ul>
+      <div class="highlight-box" style="margin-top:24px;">
+        <p>Цель итерации 3: зафиксировать <strong>полный контракт требований</strong>, на который опирается разработка прототипа</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 2</div>
+</section>
+
+</body>
+</html>

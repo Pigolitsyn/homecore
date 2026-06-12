@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>HomeCore — Итерация 1</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #1a1d27; }
+  *, *::before, *::after { box-sizing: border-box; }
+
+  .slide {
+    width: 1280px;
+    height: 720px;
+    background: #1a1d27;
+    color: #e8eaf0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ---- decorative accent bar ---- */
+  .slide::before {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, #4fc3f7 0%, #0288d1 100%);
+    flex-shrink: 0;
+  }
+
+  .slide-inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 48px 72px 40px;
+    overflow: hidden;
+  }
+
+  /* ---- TITLE SLIDE ---- */
+  .slide.title-slide .slide-inner {
+    justify-content: center;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .slide.title-slide .discipline {
+    font-size: 18px;
+    color: #78909c;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .slide.title-slide .project-name {
+    font-size: 88px;
+    font-weight: 800;
+    color: #4fc3f7;
+    line-height: 1;
+    margin: 0;
+  }
+  .slide.title-slide .iter-name {
+    font-size: 36px;
+    font-weight: 400;
+    color: #e8eaf0;
+    margin: 12px 0 0;
+  }
+  .slide.title-slide .iter-badge {
+    display: inline-block;
+    background: #4fc3f7;
+    color: #1a1d27;
+    font-size: 20px;
+    font-weight: 700;
+    padding: 6px 20px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+  }
+
+  /* ---- CONTENT SLIDES ---- */
+  .slide-title {
+    font-size: 40px;
+    font-weight: 700;
+    color: #4fc3f7;
+    margin: 0 0 28px;
+    flex-shrink: 0;
+    border-bottom: 2px solid #263040;
+    padding-bottom: 14px;
+    line-height: 1.2;
+  }
+
+  .slide-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  ul, ol {
+    margin: 0 0 12px 0;
+    padding-left: 24px;
+  }
+  li {
+    font-size: 24px;
+    line-height: 1.55;
+    color: #e8eaf0;
+    margin-bottom: 6px;
+  }
+  li strong, b {
+    color: #4fc3f7;
+  }
+
+  p {
+    font-size: 24px;
+    line-height: 1.55;
+    margin: 0 0 14px;
+  }
+
+  .label {
+    font-size: 18px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #4fc3f7;
+    margin: 0 0 10px;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 21px;
+  }
+  th {
+    background: #263040;
+    color: #4fc3f7;
+    text-align: left;
+    padding: 10px 16px;
+    font-weight: 700;
+    font-size: 19px;
+  }
+  td {
+    padding: 9px 16px;
+    border-bottom: 1px solid #263040;
+    color: #e8eaf0;
+    vertical-align: top;
+    font-size: 20px;
+  }
+  tr:nth-child(even) td { background: #1e2233; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    flex: 1;
+  }
+
+  .highlight-box {
+    background: #1e2b3a;
+    border-left: 4px solid #4fc3f7;
+    border-radius: 4px;
+    padding: 18px 24px;
+    margin-bottom: 14px;
+  }
+  .highlight-box p { font-size: 22px; margin: 0; }
+
+  .footer {
+    position: absolute;
+    bottom: 18px;
+    right: 48px;
+    font-size: 16px;
+    color: #455a64;
+  }
+
+  .tag {
+    display: inline-block;
+    background: #263040;
+    color: #4fc3f7;
+    border-radius: 4px;
+    padding: 2px 10px;
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 4px 4px 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- СЛАЙД 1: ТИТУЛЬНЫЙ -->
+<section class="slide title-slide">
+  <div class="slide-inner">
+    <div class="discipline">Технологии проектирования ИС и ИТ</div>
+    <span class="iter-badge">Итерация 1</span>
+    <h1 class="project-name">HomeCore</h1>
+    <div class="iter-name">Старт проекта: идея, границы, цели, репозиторий</div>
+  </div>
+</section>
+
+<!-- СЛАЙД 2: ПЛАН ИТЕРАЦИИ -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">План итерации 1 — что планировали</h2>
+    <div class="slide-content">
+      <ul>
+        <li>Сформировать «команду» проекта (соло-проект, 1 разработчик)</li>
+        <li>Выбрать тему и предметную область: умный дом, локальный хаб</li>
+        <li>Создать репозиторий и зафиксировать первоначальную структуру</li>
+        <li>Написать README: идея проекта, ключевые характеристики, границы</li>
+        <li>Сформулировать бизнес-цели <strong>BG-1..BG-4</strong> и основные драйверы</li>
+        <li>Описать архитектуру верхнего уровня (5 контейнеров)</li>
+        <li>Определить стейкхолдеров на первом уровне (ST-1..ST-4)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 1</div>
+</section>
+
+<!-- СЛАЙД 3: ЧТО СДЕЛАЛИ — ИДЕЯ И НОВИЗНА -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">Сделано: идея и новизна проекта</h2>
+    <div class="slide-content">
+      <div class="highlight-box">
+        <p>HomeCore — <strong>локальный хаб умного дома без облака</strong>: все данные и автоматизации живут в квартире пользователя, работают без интернета. Открытый REST/MQTT API, плагинные адаптеры устройств.</p>
+      </div>
+      <div class="two-col">
+        <div>
+          <div class="label">Проблемы конкурентов</div>
+          <ul>
+            <li>Нарушение приватности — данные в облаке</li>
+            <li>Зависимость от внешней инфраструктуры</li>
+            <li>Закрытая экосистема для самодельных устройств</li>
+          </ul>
+        </div>
+        <div>
+          <div class="label">Отличия HomeCore</div>
+          <ul>
+            <li><strong>Полностью офлайн</strong>: интернет не нужен</li>
+            <li><strong>Privacy-first</strong>: телеметрия не покидает LAN</li>
+            <li><strong>Лёгкий стек</strong>: без Docker-зоопарка</li>
+            <li><strong>Открытый API</strong> для ESP32 и самоделок</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 1</div>
+</section>
+
+<!-- СЛАЙД 4: ЧТО СДЕЛАЛИ — ЦЕЛИ И ГРАНИЦЫ -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">Сделано: бизнес-цели и границы проекта</h2>
+    <div class="slide-content">
+      <table>
+        <tr><th>ID</th><th>Бизнес-цель</th></tr>
+        <tr><td><span class="tag">BG-1</span></td><td>Выпустить MVP хаба, управляющего ≥ 2 типами устройств, за семестр</td></tr>
+        <tr><td><span class="tag">BG-2</span></td><td>Время отклика «нажал → сработало» ≤ 500 мс в локальной сети</td></tr>
+        <tr><td><span class="tag">BG-3</span></td><td>Установка хаба непрофессионалом ≤ 15 минут</td></tr>
+        <tr><td><span class="tag">BG-4</span></td><td>Автоматизации работают при 100% отсутствии интернета</td></tr>
+      </table>
+      <div style="margin-top:18px;">
+        <div class="label">Вне MVP</div>
+        <ul style="columns:2;column-gap:40px;">
+          <li>Облачная синхронизация</li>
+          <li>Telegram-уведомления (ES-4)</li>
+          <li>Мобильное приложение iOS/Android</li>
+          <li>Федерация нескольких хабов (CON-2)</li>
+          <li>Голосовое управление</li>
+          <li>Интеграция с Алисой / Google Home</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 1</div>
+</section>
+
+<!-- СЛАЙД 5: ЧТО СДЕЛАЛИ — РЕПОЗИТОРИЙ И СТРУКТУРА -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">Сделано: репозиторий и структура документации</h2>
+    <div class="slide-content">
+      <div class="two-col">
+        <div>
+          <div class="label">Архитектура (C4, контейнеры)</div>
+          <ul>
+            <li><strong>CNT-1</strong> Web-панель (SPA)</li>
+            <li><strong>CNT-2</strong> API-ядро (FastAPI)</li>
+            <li><strong>CNT-3</strong> Движок правил</li>
+            <li><strong>CNT-4</strong> Адаптеры устройств (BLE, MQTT)</li>
+            <li><strong>CNT-5</strong> Хранилище (SQLite)</li>
+          </ul>
+        </div>
+        <div>
+          <div class="label">Зафиксировано в README</div>
+          <ul>
+            <li>Идея проекта и проблемы решения</li>
+            <li>Границы: что в MVP / что вне MVP</li>
+            <li>Цели BG-1..BG-4 и задачи</li>
+            <li>Стейкхолдеры ST-1..ST-4 (первый уровень)</li>
+            <li>Целевой стек: Python, FastAPI, SQLite, Linux</li>
+          </ul>
+        </div>
+      </div>
+      <div class="label" style="margin-top:8px;">Файловая структура</div>
+      <ul style="columns:2;column-gap:40px;">
+        <li><code>README.md</code> — обзор проекта</li>
+        <li><code>docs/00-canon.md</code> — единый источник истины</li>
+        <li><code>docs/02-*.md</code> — анализ (следующие итерации)</li>
+        <li><code>docs/03-mvp.md</code> — образ релиза</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 1</div>
+</section>
+
+<!-- СЛАЙД 6: ЧТО НЕ СДЕЛАЛИ -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">Что не сделали и почему</h2>
+    <div class="slide-content">
+      <ul>
+        <li>
+          <strong>Не провели интервью с реальными пользователями</strong><br>
+          <span style="font-size:20px;color:#90a4ae;">Не было времени выйти за рамки теоретического описания персонажей; стейкхолдеры сформулированы по гипотезам, не по живым опросам</span>
+        </li>
+        <li style="margin-top:14px;">
+          <strong>Не выбрали технологический стек окончательно</strong><br>
+          <span style="font-size:20px;color:#90a4ae;">В README указаны ориентиры (Python, FastAPI, SQLite), но фреймворк фронтенда (vanilla JS vs Svelte) остался открытым вопросом</span>
+        </li>
+        <li style="margin-top:14px;">
+          <strong>Прототип не запускался</strong><br>
+          <span style="font-size:20px;color:#90a4ae;">Итерация 1 — исключительно постановочная: код не писался, только документация и структура</span>
+        </li>
+        <li style="margin-top:14px;">
+          <strong>Не зафиксированы пользовательские истории</strong><br>
+          <span style="font-size:20px;color:#90a4ae;">User stories запланированы на итерацию 3 после конкурентного анализа и event storming</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 1</div>
+</section>
+
+<!-- СЛАЙД 7: ЧЕМУ НАУЧИЛИСЬ -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">Чему научились</h2>
+    <div class="slide-content">
+      <div class="two-col">
+        <div>
+          <div class="label">Методы и практики</div>
+          <ul>
+            <li><strong>Формулирование бизнес-целей</strong> (SMART, измеримые критерии)</li>
+            <li><strong>Управление границами проекта</strong> — MVP scope / out of scope</li>
+            <li><strong>Стейкхолдер-анализ</strong> (первый срез)</li>
+            <li><strong>Ведение документации в Markdown</strong></li>
+          </ul>
+        </div>
+        <div>
+          <div class="label">Инструменты</div>
+          <ul>
+            <li><strong>Git</strong> — инициализация репозитория, коммиты, ветки</li>
+            <li><strong>Markdown</strong> — оформление README и docs</li>
+            <li><strong>C4 Model</strong> (Level 1–2) — контейнерная архитектура</li>
+          </ul>
+          <div class="label" style="margin-top:16px;">Концепции</div>
+          <ul>
+            <li>Privacy-by-design как архитектурный принцип</li>
+            <li>Офлайн-first как ключевое ограничение</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 1</div>
+</section>
+
+<!-- СЛАЙД 8: ДАЛЬНЕЙШИЕ ШАГИ -->
+<section class="slide">
+  <div class="slide-inner">
+    <h2 class="slide-title">Дальнейшие шаги — Итерация 2</h2>
+    <div class="slide-content">
+      <ul>
+        <li><strong>Конкурентный анализ</strong> — Home Assistant, Яндекс Умный дом, Tuya: сводная таблица отличий</li>
+        <li><strong>Стейкхолдеры-персонажи</strong> (Personas + CJM) для ST-1..ST-4</li>
+        <li><strong>Event Storming домена</strong>: ключевые события, агрегаты, границы контекстов</li>
+        <li><strong>Контекстная диаграмма</strong>: внешние системы ES-1..ES-4, потоки данных</li>
+        <li>Уточнение архитектурных решений по итогам анализа</li>
+      </ul>
+      <div class="highlight-box" style="margin-top:24px;">
+        <p>Цель: от «что делаем» к «кто пользуется и как устроен домен»</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">HomeCore · Итерация 1</div>
+</section>
+
+</body>
+</html>
